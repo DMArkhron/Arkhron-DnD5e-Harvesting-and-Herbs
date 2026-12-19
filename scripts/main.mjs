@@ -150,10 +150,10 @@ Hooks.on("dnd5e.postUseActivity",activity=>{
   if(id)run(id,{item,actor:item.actor,activity});
 });
 Hooks.on("getSceneControlButtons",controls=>{
-  if(!game.user.isGM||!controls.tokens)return;
+  if(!game.user.isGM||game.system.id!=="dnd5e"||!controls.tokens?.tools)return;
   const hub=game.modules.get("arkhron-hub");
-  // com o Hub (0.8.6+) o botão fica na aba do Arkhron; sem ele, nas ferramentas de token
-  if(hub?.active&&foundry.utils.isNewerVersion(hub.version,"0.8.5"))return;
+  // Preserve o atalho de Tokens até o Hub ter suporte à integração.
+  if(hub?.active&&foundry.utils.isNewerVersion(hub.version,"0.8.6"))return;
   controls.tokens.tools.arkhronHarvest={name:"arkhronHarvest",title:"Colheita (Harvesting & Herbs)",icon:"fa-solid fa-drumstick-bite",button:true,visible:true,order:Object.keys(controls.tokens.tools).length,onChange:()=>open()};
 });
 Hooks.once("ready",()=>{game.modules.get(ID).api={open,run,panel:()=>app,oficina:openOficina,banquet:openBanquet,organize,namedIcon,partIcon};
