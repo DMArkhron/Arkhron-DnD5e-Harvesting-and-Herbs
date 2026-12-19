@@ -1,0 +1,17 @@
+[
+["Comum","Lume Feérico","Faevlin","Olhos de Faevlin","Essência","tinker","wondrous","lanterna-viva","Ilumina 1,5 m com luz fraca, sem combustível.",{}],
+["Comum","Cola de Thornlamm","Thornlamm","Seiva de Thornlamm","Fibra","alchemist","consumable","pocao-de-seiva-viva","3 usos. Cola duas superfícies pequenas; separá-las exige um teste de Força (Atletismo) CD 15.",{"uses":3}],
+["Comum","Talismã do Crânio Eremita","Hermit Skull","Pó Sepulcral de Hermit Skull","Osso","jeweler","wondrous","amuleto-da-presa","Fica frio quando há um morto-vivo a até 9 m.",{}],
+["Incomum","Amuleto do Draco Marinho","Sea Drake","Coração de Sea Drake","Mineral","jeweler","wondrous","coracao-do-kraken","1 vez por dia, respira na água por 10 minutos.",{"att":1,"day":1}],
+["Incomum","Pena-tinteiro Viva","Inkfester","Núcleo Animador de Inkfester","Pena","tinker","wondrous","pena","1 vez por dia, copia sozinha até 10 páginas de um texto.",{"day":1}],
+["Incomum","Ferraduras do Corcel Rubro","Crimson Stallion","Coração Infernal de Crimson Stallion","Mineral","smith","wondrous","botas-do-grifo","1 vez por dia, a montaria calçada ganha +3 m de Deslocamento por 1 hora.",{"att":1,"day":1}],
+["Raro","Elmo da Mente Amorfa","Amorphous Horror","Cérebro de Amorphous Horror","Mineral","smith","wondrous","diadema-do-abismo","Resistência a dano Psíquico.",{"att":1,"res":["psychic"]}],
+["Raro","Martelo Sísmico","Quake Drake","Coração de Quake Drake","Osso","smith","warhammer","martelo-da-tarrasca","Arma +1 com +1d6 Trovejante.",{"att":1}],
+["Raro","Cinto do Troll Marinho","Seaborn Troll Fogcaller","Glândula Regeneradora de Seaborn Troll Fogcaller","Couro","leatherworker","wondrous","braceletes-do-troll","1 vez por dia, Ação Bônus: recupera 4d4+4 PV.",{"att":1,"day":1,"heal":[4,4,4]}],
+["Muito raro","Anel do Sangue Vampírico","Adult Vampire","Sangue Vampírico de Adult Vampire","Mineral","jeweler","wondrous","anel-espectral","Resistência a dano Necrótico. 1 vez por dia, Ação Bônus: recupera 8d4+8 PV.",{"att":1,"day":1,"heal":[8,4,8],"res":["necrotic"]}],
+["Muito raro","Lança do Lindwyrm","Lindwyrm","Coração de Lindwyrm","Escama","smith","spear","lanca-do-behir","Arma +2 com +2d6 Venenoso.",{"att":1}],
+["Muito raro","Égide do Serafim Avarento","Avarice Seraph","Centelha Divina de Avarice Seraph","Mineral","smith","shield","egide-do-verme","Escudo +2. Resistência a dano Radiante.",{"att":1,"res":["radiant"]}],
+["Lendário","Arco da Praga Anciã","Ancient Blightscale Dragon","Glândula de Veneno de Ancient Blightscale Dragon","Osso","woodcarver","longbow","arco-da-wyvern","Arma +3 com +3d6 Venenoso.",{"att":1}],
+["Lendário","Manto de Empyreus","Angel of Empyreus","Centelha Divina de Angel of Empyreus","Fibra","weaver","wondrous","manto-faraonico","Resistência a dano Radiante e Necrótico. 1 vez por dia, voa a 18 m por 1 hora.",{"att":1,"day":1,"res":["radiant","necrotic"],"fly":60}],
+["Lendário","Coroa de Kokela","Kokela","Cérebro de Kokela","Essência","jeweler","wondrous","coroa-do-devorador","Imunidade a Enfeitiçado. 1 vez por dia, Dominar Monstro (salvaguarda de Sabedoria CD 19).",{"att":1,"day":1,"ci":"charmed","dom":1}]
+]

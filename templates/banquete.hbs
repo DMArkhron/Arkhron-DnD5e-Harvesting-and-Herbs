@@ -1,0 +1,46 @@
+<div class="ah-root">
+  <header class="ah-hero"><img class="ah-art" src="{{head}}" alt=""><div><h2>Banquete</h2><small>{{#if level}}Nível médio dos convidados: {{level}}{{else}}Painel do mestre{{/if}}</small></div></header>
+  <div class="ah-body">
+  {{#if done}}
+    <section class="ah-box">
+      <h3><i class="fa-solid fa-champagne-glasses"></i> {{done.porte}} — {{done.occasion}}</h3>
+      <div class="ah-summary"><span>Teste {{done.total}} contra CD {{done.dc}}</span><strong>Alívio {{done.relief}}</strong></div>
+      {{#if done.dice}}<p>Dados de Brinde por convidado: <strong>{{done.dice}}</strong> (já estão no inventário)</p>{{/if}}
+      {{#if done.honor}}<p>Peça de honra: {{done.honor}}</p>{{/if}}
+      {{#if done.boons}}<p>Bênçãos por 24 h: {{done.boons}}</p>{{/if}}
+      {{#if done.incident}}<p class="ah-warn"><i class="fa-solid fa-triangle-exclamation"></i> Incidente: {{done.incident}}</p>{{/if}}
+      <p>Custo: {{done.cost}} · Convidados: {{done.names}}</p>
+    </section>
+  {{else}}
+    <section class="ah-box"><h3><i class="fa-solid fa-utensils"></i> Porte</h3>
+      <div class="ah-grid">{{#each portes}}<button type="button" class="ah-tile {{#if sel}}on{{/if}} {{#if high}}high{{/if}}" data-action="porte" data-id="{{id}}"><strong>{{name}}</strong><small>{{cost}} · CD {{dc}}</small><small>Alívio {{relief}} · d{{die}}</small><small>Nível {{level}}+{{#if suggested}} ★{{/if}}</small></button>{{/each}}</div>
+      <p class="ah-hint">{{p.place}} · {{p.meat}} porção(ões) de carne por convidado{{#if p.honor}} · exige peça de honra ND {{p.honor}}+{{/if}} · ★ sugerido para o nível do grupo</p>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-calendar-day"></i> Ocasião</h3>
+      <div class="ah-grid small">{{#each occasions}}<button type="button" class="ah-tile {{#if sel}}on{{/if}}" data-action="occasion" data-id="{{id}}"><i class="fa-solid {{icon}}"></i><strong>{{name}}</strong></button>{{/each}}</div>
+      <p class="ah-hint">Onde o Dado de Brinde vale: {{where}}</p>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-users"></i> Convidados</h3>
+      <div class="ah-actors">{{#each guests}}<button type="button" data-action="guest" data-id="{{id}}" class="{{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><img src="{{img}}" alt=""><span>{{name}}{{#if level}} · nv {{level}}{{/if}}{{#if fed}}<br><em>banqueteou há menos de 7 dias</em>{{/if}}</span></button>{{else}}<p>Nenhum personagem no mundo.</p>{{/each}}</div>
+      <label class="ah-check"><input type="checkbox" name="override" {{#if s.override}}checked{{/if}}> Ignorar o limite de 1 banquete a cada 7 dias</label>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-drumstick-bite"></i> Mesa e pagamento</h3>
+      <label class="ah-check"><input type="checkbox" name="hunt" {{#if s.hunt}}checked{{/if}}> Caça própria: metade do custo (gasta {{need}} porções; há {{portions}} com os convidados)</label>
+      {{#if p.honor}}
+      <label class="ah-field">Peça de honra<select name="honorId"><option value="">Escolha…</option>{{#each honors}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label class="ah-check"><input type="checkbox" name="npcHonor" {{#if s.npcHonor}}checked{{/if}}> O anfitrião NPC fornece a peça de honra</label>
+      {{/if}}
+      <label class="ah-field">Quem paga ({{cost}})<select name="payer"><option value="">Ninguém (oferecido por NPC)</option>{{#each payers}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+    </section>
+    {{#if boons}}<section class="ah-box"><h3><i class="fa-solid fa-star"></i> Bênçãos — escolha {{p.boons}}</h3>
+      <div class="ah-grid">{{#each boons}}<button type="button" class="ah-tile {{#if sel}}on{{/if}}" data-action="boon" data-id="{{id}}"><strong>{{name}}</strong><small>{{text}}</small></button>{{/each}}</div>
+    </section>{{/if}}
+    <section class="ah-roll"><label>Anfitrião<input type="number" name="total" value="{{s.total}}" placeholder="?"></label>
+      <div><small>Persuasão ou Atuação, rolado pelo jogador{{#if advantage}} <b>com Vantagem</b> (peça de honra){{/if}}</small>
+      {{#with preview}}<strong>{{#if success}}Sucesso{{else}}Falha{{/if}}: Alívio {{relief}}{{#if dice}} · Brinde {{dice}}{{/if}}{{#if incident}} · incidente{{/if}}</strong>{{/with}}</div>
+    </section>
+    {{#each problems}}<p class="ah-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{this}}</p>{{/each}}
+  {{/if}}
+  </div>
+  <footer class="ah-foot">{{#if done}}<button type="button" data-action="restart"><i class="fa-solid fa-rotate"></i> Novo banquete</button>{{else}}<button type="button" class="ah-primary" data-action="serve" {{#unless ready}}disabled{{/unless}}><i class="fa-solid fa-bell-concierge"></i> Servir o banquete</button>{{/if}}</footer>
+</div>

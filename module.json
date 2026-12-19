@@ -1,0 +1,385 @@
+{
+  "id": "arkhron-harvest",
+  "title": "Arkhron [D&D5e] — Harvesting & Herbs",
+  "description": "Colheita de criaturas com tela do mestre e compêndios.",
+  "version": "0.8.2",
+  "authors": [
+    {
+      "name": "DMArkhron"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13.347",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.3.0"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "arkhron-survival",
+        "type": "module"
+      },
+      {
+        "id": "arkhron-hub",
+        "type": "module",
+        "compatibility": {
+          "minimum": "0.8.6"
+        }
+      }
+    ]
+  },
+  "packs": [
+    {
+      "name": "colheita-base",
+      "label": "Colheita — Criaturas base",
+      "type": "JournalEntry",
+      "path": "packs/colheita-base",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "grim-hollow-colheita",
+      "label": "Grim Hollow — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/grim-hollow-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "grim-hollow-partes",
+      "label": "Grim Hollow — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/grim-hollow-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "galeria-de-icones",
+      "label": "Galeria de ícones",
+      "type": "JournalEntry",
+      "path": "packs/galeria-de-icones",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "itens-criacao",
+      "label": "Itens de criação",
+      "type": "Item",
+      "path": "packs/itens-criacao",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "equipamento",
+      "label": "Ferramentas e equipamento",
+      "type": "Item",
+      "path": "packs/equipamento",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "magias",
+      "label": "Magias",
+      "type": "Item",
+      "path": "packs/magias",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "ervas",
+      "label": "Ervas",
+      "type": "Item",
+      "path": "packs/ervas",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "cozinha",
+      "label": "Comidas",
+      "type": "Item",
+      "path": "packs/cozinha",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "colheita-partes",
+      "label": "Partes — criaturas base",
+      "type": "Item",
+      "path": "packs/colheita-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "macros",
+      "label": "Macros",
+      "type": "Macro",
+      "path": "packs/macros",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "receitas",
+      "label": "Receitas de criação",
+      "type": "JournalEntry",
+      "path": "packs/receitas",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "regras",
+      "label": "Handout — Harvesting & Herbs",
+      "type": "JournalEntry",
+      "path": "packs/regras",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "drakkenheim-partes",
+      "label": "Monsters of Drakkenheim — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/drakkenheim-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "flee-mortals-partes",
+      "label": "Flee, Mortals! — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/flee-mortals-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "where-evil-lives-partes",
+      "label": "Where Evil Lives — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/where-evil-lives-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "tome-of-beasts-1-partes",
+      "label": "Tome of Beasts 1 — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/tome-of-beasts-1-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "tome-of-beasts-2-partes",
+      "label": "Tome of Beasts 2 — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/tome-of-beasts-2-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "tome-of-beasts-3-partes",
+      "label": "Tome of Beasts 3 — Partes de criaturas",
+      "type": "Item",
+      "path": "packs/tome-of-beasts-3-partes",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "dnd5e"
+    },
+    {
+      "name": "drakkenheim-colheita",
+      "label": "Monsters of Drakkenheim — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/drakkenheim-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "flee-mortals-colheita",
+      "label": "Flee, Mortals! — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/flee-mortals-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "where-evil-lives-colheita",
+      "label": "Where Evil Lives — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/where-evil-lives-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tome-of-beasts-1-colheita",
+      "label": "Tome of Beasts 1 — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/tome-of-beasts-1-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tome-of-beasts-2-colheita",
+      "label": "Tome of Beasts 2 — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/tome-of-beasts-2-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "tome-of-beasts-3-colheita",
+      "label": "Tome of Beasts 3 — Tabelas de colheita",
+      "type": "JournalEntry",
+      "path": "packs/tome-of-beasts-3-colheita",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Harvesting & Herbs",
+      "sorting": "m",
+      "packs": [],
+      "folders": [
+        {
+          "name": "Guias e receitas",
+          "sorting": "m",
+          "packs": [
+            "regras",
+            "receitas",
+            "galeria-de-icones"
+          ]
+        },
+        {
+          "name": "Tabelas de colheita",
+          "sorting": "m",
+          "packs": [
+            "colheita-base",
+            "grim-hollow-colheita",
+            "drakkenheim-colheita",
+            "flee-mortals-colheita",
+            "where-evil-lives-colheita",
+            "tome-of-beasts-1-colheita",
+            "tome-of-beasts-2-colheita",
+            "tome-of-beasts-3-colheita"
+          ]
+        },
+        {
+          "name": "Itens",
+          "sorting": "m",
+          "packs": [
+            "itens-criacao",
+            "equipamento",
+            "magias"
+          ]
+        },
+        {
+          "name": "Natureza e cozinha",
+          "sorting": "m",
+          "packs": [
+            "ervas",
+            "cozinha"
+          ]
+        },
+        {
+          "name": "Partes de criaturas",
+          "sorting": "m",
+          "packs": [
+            "colheita-partes",
+            "grim-hollow-partes",
+            "drakkenheim-partes",
+            "flee-mortals-partes",
+            "where-evil-lives-partes",
+            "tome-of-beasts-1-partes",
+            "tome-of-beasts-2-partes",
+            "tome-of-beasts-3-partes"
+          ]
+        },
+        {
+          "name": "Macros",
+          "sorting": "m",
+          "packs": [
+            "macros"
+          ]
+        }
+      ]
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/harvest.css"
+  ],
+  "url": "https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs",
+  "manifest": "https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/latest/download/module.json",
+  "download": "https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/download/v0.8.2/module.zip",
+  "bugs": "https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/issues"
+}
