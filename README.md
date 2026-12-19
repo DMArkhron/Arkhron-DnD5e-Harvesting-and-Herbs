@@ -1,5 +1,7 @@
 # 🌿 Arkhron [D&D5e] — Harvesting & Herbs — Foundry VTT
 
+[Português (Brasil)](README.md) · [English](README-EN.md) · [Español](README-ES.md) · [Русский](README-RU.md) · [Deutsch](README-DE.md) · [Français](README-FR.md) · [Italiano](README-IT.md)
+
 Conduza a colheita de criaturas e aproveite os materiais em receitas, equipamentos e banquetes na sua mesa de D&D 5.5.
 
 ## ✨ Por que usar?
