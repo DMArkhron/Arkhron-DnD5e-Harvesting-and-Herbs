@@ -27,3 +27,11 @@ https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/latest/
 - [ZIP-Paket](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/download/v0.9.1/module.zip)
 - [GitHub Releases](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases)
 - [Fehler und Vorschläge](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/issues)
+
+## Lizenz
+
+[Arkhron-Lizenz für kostenlosen Zugang und kostenlose Weitergabe v1.0](LICENSES/Arkhron.de.md)
+
+Die Nutzung in bezahlten oder beauftragten Spielrunden ist erlaubt. Für den Verkauf von Kopien oder die Erhebung einer Zugangsgebühr für das Modul oder System ist eine Genehmigung erforderlich. Die Bedingungen gelten für die eigenen Materialien von DM Arkhron. Drittlizenzen und die Bedingungen bereits verbreiteter Versionen gelten weiterhin. In diesem Repository erfasst die Lizenz nur den ursprünglichen Implementierungscode von DM Arkhron. Spielinhalte, Kompendien, Schriftarten, Marken und Materialien unter anderen Lizenzen sind ausgenommen.
+
+[Português (Brasil)](LICENSE.md) · [English](LICENSES/Arkhron.en.md) · [Español](LICENSES/Arkhron.es.md) · [Русский](LICENSES/Arkhron.ru.md) · [Deutsch](LICENSES/Arkhron.de.md) · [Français](LICENSES/Arkhron.fr.md) · [Italiano](LICENSES/Arkhron.it.md)
