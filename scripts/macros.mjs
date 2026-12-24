@@ -1,5 +1,6 @@
-import {MOD,PERISH,ELEMENT,lootSource,herbSource,isDangerous,crNumber,tagsOf} from "./items.mjs";
-import {finalQty,itemPrice,fold,po,SOURCES} from "./logic.mjs";
+import {MOD,PERISH,ELEMENT,lootSource,isDangerous,crNumber,tagsOf} from "./items.mjs";
+import {finalQty,fold,po,tuneDC,partDC} from "./logic.mjs";
+import {rules} from "./settings.mjs";
 import {artPath} from "./art.mjs";
 const DAY=86400;
 const fetchJson=f=>foundry.utils.fetchJsonWithTimeout(`modules/${MOD}/data/${f}.json`);
@@ -8,6 +9,7 @@ export const data=async f=>cache[f]??=await fetchJson(f);
 const esc=x=>foundry.utils.escapeHTML(String(x));
 const flag=(i,k)=>i.getFlag(MOD,k);
 const now=()=>game.time.worldTime;
+export const cookDC=(dc,key)=>{const r=rules();return r.cooking?tuneDC(dc,r,"cozinha|"+key):dc;};
 const whisper=content=>ChatMessage.create({content,speaker:{alias:"Harvesting & Herbs"},whisper:ChatMessage.getWhisperRecipients("GM").map(u=>u.id).concat(game.user.id)});
 const say=(actor,content)=>ChatMessage.create({content,speaker:ChatMessage.getSpeaker({actor})});
 const warn=t=>{ui.notifications.warn(t);};
@@ -38,23 +40,10 @@ const left=i=>{const d=(expiry(i)-now())/DAY;return d<=0?"vencido":d<1?`${Math.c
 const weightOf=i=>(Number(i.system.weight?.value)||0)*qtyOf(i);
 
 // ---------- ervas ----------
+// a coleta agora é uma tela do mestre: ambiente, teste, loot e ficha
 async function ervas({actor,extra=false}={}){
-  const a=await needActor(actor);if(!a)return;
-  const herbs=await data("herbs");
-  const terrains=[...new Set(herbs.map(h=>h.terrain))];
-  const r=await ask(extra?"Brotar Tardio — coleta extra":"Coletar ervas",
-    `<p>O jogador rola <strong>Natureza</strong> ou <strong>Sobrevivência</strong> pela ficha. Digite o resultado.</p>`+
-    field("Terreno",select("terrain",terrains.map(t=>[t,t])))+field("Suplemento",select("source",[["","Somente ervas base"],...SOURCES]))+field("Resultado",number("total","","required"))+
-    field("Festa da Colheita (rola 2 vezes)",`<input type="checkbox" name="twice">`),"Coletar");
-  if(!r||r.total==="")return;
-  const rows=[];
-  for(const h of herbs.filter(h=>h.terrain===r.terrain&&(!h.source||h.source===r.source)&&Number(r.total)>=h.dc)){
-    let q=(await new Roll(h.qty).evaluate()).total;
-    if(r.twice)q=Math.max(q,(await new Roll(h.qty).evaluate()).total);
-    rows.push([h,q]);
-  }
-  if(rows.length)await a.createEmbeddedDocuments("Item",rows.map(([h,q])=>herbSource(h,q)));
-  await say(a,`<h3>Coleta — ${esc(r.terrain)}</h3><p>Teste ${esc(r.total)}</p>`+(rows.length?`<ul>${rows.map(([h,q])=>`<li>${q} × ${esc(h.name)} <em>(${h.rarity})</em></li>`).join("")}</ul>`:"<p>Nada encontrado.</p>"));
+  if(!game.user.isGM)return askGM(actor,extra?"<em>Brotar Tardio</em>. Mestre: abra Coletar ervas e faça uma coleta extra.":"a coleta de ervas. Mestre: abra Coletar ervas.");
+  return game.modules.get(MOD).api.ervas({actorId:actor?.id,extra});
 }
 
 // ---------- cozinha ----------
@@ -81,13 +70,13 @@ async function cozinhar({actor}={}){
     field("Carne",select("meat",meats.map(i=>[i.id,`${i.name} ×${qtyOf(i)} (${left(i)})`])))+
     field("Porções",number("portions",Math.min(4,...meats.map(qtyOf)),`min="1"`))+
     field("Tempero",select("temper",[["","Nenhum"],...tempers.map(i=>[i.id,`${i.name}: ${TEMPERS[flag(i,"herb")]}`])]))+
-    `<p>CD: ND 0–4 = 10 · 5–10 = 13 · 11–16 = 16 · 17+ = 19. O jogador rola <strong>Sobrevivência</strong> (ou utensílios de cozinheiro).</p>`+
+    `<p>CD: ${DISH.map(d=>`ND ${d[0]===4?"0–4":d[0]===10?"5–10":d[0]===16?"11–16":"17+"} = ${cookDC(d[1],d[1])}`).join(" · ")}. O jogador rola <strong>Sobrevivência</strong> (ou utensílios de cozinheiro).</p>`+
     field("Resultado",number("total","","required")),"Cozinhar");
   if(!r||r.total==="")return;
   const meat=a.items.get(r.meat),temper=a.items.get(r.temper),herb=temper?flag(temper,"herb"):"";
   const n=Math.min(qtyOf(meat),Math.max(1,Math.floor(Number(r.portions)||1)));
   const cr=crNumber(flag(meat,"cr")),group=flag(meat,"group"),creature=flag(meat,"creature");
-  const [,dc,baseRelief,bonus,art,prefix]=DISH.find(d=>cr<=d[0]);
+  const [,baseDC,baseRelief,bonus,art,prefix]=DISH.find(d=>cr<=d[0]),dc=cookDC(baseDC,baseDC);
   const ok=Number(r.total)>=dc;
   const creatureData=(await data("creatures")).find(c=>c.id===flag(meat,"creatureId"));
   const risky=herb!=="Hortelã-do-lodo"&&!!creatureData&&isDangerous(creatureData);
@@ -193,7 +182,7 @@ async function olho(){
     c=r&&creatures.find(x=>fold(x.name)===fold(r.n));
     if(!c)return r?warn("Criatura não encontrada."):undefined;
   }
-  await whisper(`<h3>Olho do Esfolador: ${esc(c.name)}</h3><table><thead><tr><th>CD</th><th>Parte</th><th>Qtd.</th></tr></thead><tbody>${c.parts.map(p=>`<tr><td>${p.dc}</td><td>${esc(p.name)}</td><td>${p.qty}</td></tr>`).join("")}</tbody></table>${isDangerous(c)?"<p><strong>Carne perigosa.</strong></p>":""}`);
+  await whisper(`<h3>Olho do Esfolador: ${esc(c.name)}</h3><table><thead><tr><th>CD</th><th>Parte</th><th>Qtd.</th></tr></thead><tbody>${c.parts.map(p=>`<tr><td>${partDC(c,p,rules())}</td><td>${esc(p.name)}</td><td>${p.qty}</td></tr>`).join("")}</tbody></table>${isDangerous(c)?"<p><strong>Carne perigosa.</strong></p>":""}`);
 }
 function panel(){return game.modules.get(MOD).api.panel();}
 async function askGM(actor,text){await whisper(`<p><strong>${esc(actor?.name??game.user.name)}</strong> usou ${text}</p>`);}
@@ -219,7 +208,7 @@ async function faca({actor}={}){
   if(app.s.delivered)return warn("Use a faca antes de entregar as partes.");
   const r=await ask("Faca do Esfolador",field("Rolar de novo",select("i",result.rows.map((x,i)=>[i,`${x.name} ×${x.quantity}`]))),"Rolar");
   if(!r)return;
-  const row=result.rows[Number(r.i)],q=finalQty((await new Roll(row.qty).evaluate()).total,app.s.state);
+  const row=result.rows[Number(r.i)],q=finalQty((await new Roll(row.qty).evaluate()).total,app.s.state,rules());
   if(q>row.quantity){row.quantity=q;row.sum=po(row.price*q);result.value=po(result.rows.reduce((n,x)=>n+x.price*x.quantity,0));app.render();}
   ui.notifications.info(`${row.name}: rolou ${q}, fica ${row.quantity}.`);
 }
@@ -246,7 +235,7 @@ async function handout(){
   if(!game.user.isGM)return warn("Só o mestre entrega o handout.");
   let entry=game.journal.find(j=>j.getFlag(MOD,"handout"));
   if(!entry){
-    const pack=game.packs.get(`${MOD}.regras`),source=(await pack.getDocuments())[0].toObject();
+    const pack=game.packs.get(`${MOD}.guia`),source=(await pack.getDocuments())[0].toObject();
     delete source._id;delete source.folder;
     source.ownership={default:2};source.flags={...source.flags,[MOD]:{handout:true}};
     entry=await JournalEntry.create(source);
@@ -258,8 +247,9 @@ async function oficina(){return game.modules.get(MOD).api.oficina();}
 
 async function brotar({actor}={}){return ervas({actor,extra:true});}
 async function colheita(){return game.modules.get(MOD).api.open();}
+async function painel(){return game.modules.get(MOD).api.master();}
 
-export const MACROS={colheita,handout,oficina,ervas,cozinhar,conservar,validade,banquete,geada,olho,selo,recompor,brotar,faca,cutelo,estresse,envenenado,exaustao};
+export const MACROS={painel,colheita,handout,oficina,ervas,cozinhar,conservar,validade,banquete,geada,olho,selo,recompor,brotar,faca,cutelo,estresse,envenenado,exaustao};
 export async function run(id,context={}){
   const fn=MACROS[id];
   if(!fn)return warn(`Macro desconhecida: ${id}`);

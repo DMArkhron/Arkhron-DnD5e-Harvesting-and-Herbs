@@ -124,3 +124,67 @@
 .arkhron-harvest .ah-recipes button.ah-card span{flex:1}
 .ah-chatcard img{float:left;margin:0 8px 4px 0;border-radius:8px}
 .ah-chatcard::after{content:"";display:block;clear:both}
+
+/* fichas e livro de receitas: valem fora das janelas do módulo */
+.ah-lead{font-size:1.1em;line-height:1.45;margin:0 0 .6em}
+table.ah-facts{width:100%;margin:.4em 0}
+table.ah-facts td{padding:.35em .6em;text-align:left;vertical-align:top}
+table.ah-facts td:first-child{width:8.5em;white-space:nowrap}
+table.ah-book td{padding:.5em;vertical-align:top;text-align:left}
+table.ah-book td:first-child{width:60px}
+table.ah-book img{width:48px;height:48px;border:0;border-radius:6px;object-fit:cover}
+
+/* painel do mestre */
+.arkhron-harvest [hidden]{display:none!important}
+.arkhron-harvest .ah-hero>div{flex:1}
+.arkhron-harvest button.ah-gear{flex:none;width:36px;height:36px;padding:0;background:#00000040;border:1px solid var(--ah-gold);color:var(--ah-gold)}
+.arkhron-harvest .ah-box>input[type=search]{margin-bottom:8px}
+.arkhron-harvest .ah-tabs button{display:flex;align-items:center;justify-content:center;gap:6px}
+.arkhron-harvest .ah-tabs button i{margin:0}
+.arkhron-harvest .ah-how{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d4b87666;border-radius:8px;background:#2c2924}
+.arkhron-harvest .ah-how>div{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.arkhron-harvest .ah-how b{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ah-gold);color:#241c10;font-size:15px}
+.arkhron-harvest .ah-how strong{font-size:13px;color:#f7e6c5}.arkhron-harvest .ah-how small{color:#d6c5b9;font-size:12px}
+.arkhron-harvest .ah-how>i{color:var(--ah-gold)}
+.arkhron-harvest .ah-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arkhron-harvest .ah-shortcuts button{display:flex;align-items:center;justify-content:flex-start;gap:12px;height:auto;padding:10px;text-align:left;background:#252b34;border:1px solid var(--ah-line);border-radius:10px;color:#eef1f2;white-space:normal}
+.arkhron-harvest .ah-shortcuts img.ah-art{width:52px;height:52px}
+.arkhron-harvest .ah-shortcuts span{display:grid;gap:2px}.arkhron-harvest .ah-shortcuts strong{font-size:14px}.arkhron-harvest .ah-shortcuts small{color:#bfc4cb;font-size:12px;line-height:1.35}
+.arkhron-harvest .ah-shortcuts button:hover,.arkhron-harvest .ah-shortcuts button:focus-visible{border-color:#83c6a8;background:#2d3936}
+.arkhron-harvest .ah-pills{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.arkhron-harvest .ah-pills button,.arkhron-harvest button.ah-inline{width:auto;height:auto;min-height:32px;padding:5px 12px;font-size:12px;background:#252b34;border:1px solid var(--ah-line);border-radius:6px;color:#eef1f2}
+.arkhron-harvest button.ah-inline{margin-top:8px}
+.arkhron-harvest .ah-pills button:hover,.arkhron-harvest button.ah-inline:hover{border-color:#83c6a8}
+.arkhron-harvest .ah-pills button.on{background:#293d34;border-color:var(--ah-accent);font-weight:700}
+.arkhron-harvest .ah-pills button.gold{background:#716448;border-color:#d5bd87;font-weight:700}
+.arkhron-harvest .ah-kinds button{flex:1}
+.arkhron-harvest .ah-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.arkhron-harvest .ah-modes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;height:auto;padding:12px 8px;background:#252b34;border:2px solid var(--ah-line);border-radius:10px;color:#eef1f2;white-space:normal;text-align:center}
+.arkhron-harvest .ah-modes i{margin:0;font-size:22px;color:var(--ah-accent)}
+.arkhron-harvest .ah-modes strong{font-size:14px}.arkhron-harvest .ah-modes b{font-size:13px;color:#f3d58f;white-space:nowrap}.arkhron-harvest .ah-modes small{font-size:11.5px;line-height:1.35;color:#bfc4cb}
+.arkhron-harvest .ah-modes button.on{border-color:var(--ah-accent);background:#293d34}
+.arkhron-harvest input[type=range]{width:100%;margin:2px 0 10px}
+.arkhron-harvest h3 [data-mod]{font-size:18px;color:#fff}
+.arkhron-harvest .ah-tiers{display:grid;gap:6px;margin-top:10px}
+.arkhron-harvest .ah-tier{display:grid;grid-template-columns:36px minmax(0,1.3fr) 92px minmax(0,1fr) 44px;align-items:center;gap:10px}
+.arkhron-harvest .ah-tier>span:nth-child(2){display:grid}.arkhron-harvest .ah-tier small{color:#bfc4cb;font-size:11.5px}
+.arkhron-harvest .ah-tier .ah-dc{display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 6px}.arkhron-harvest .ah-tier .ah-dc input{width:48px;height:26px;text-align:center}
+.arkhron-harvest .ah-tier>b{text-align:right;font-variant-numeric:tabular-nums}
+.arkhron-harvest .ah-bar{height:12px;border-radius:6px;background:#11161b;overflow:hidden}
+.arkhron-harvest .ah-bar i{display:block;height:100%;background:#92d9b7}.arkhron-harvest .ah-bar.mid i{background:#f0c775}.arkhron-harvest .ah-bar.low i{background:#ff9ba0}
+.arkhron-harvest .ah-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;font-size:13px;font-weight:700}
+.arkhron-harvest .ah-switch small,.arkhron-harvest .ah-field span small{display:block;font-weight:400;font-size:12px;color:#bfc4cb}
+.arkhron-harvest .ah-switch input{flex:none;width:20px;height:20px}
+.arkhron-harvest .ah-split.wide{grid-template-columns:290px 1fr}
+.arkhron-harvest .ah-split aside>input,.arkhron-harvest .ah-split aside>select{flex:none}
+.arkhron-harvest .ah-glyph{width:26px;text-align:center;font-size:18px;color:var(--ah-accent);margin:0}
+.arkhron-harvest .ah-used{color:#f3d58f!important}
+.arkhron-harvest .ah-item .ah-chips{margin-bottom:8px}
+.arkhron-harvest .ah-needs{margin:0;padding-left:18px;font-size:13px}
+.arkhron-harvest .ah-part.pick{cursor:pointer}.arkhron-harvest .ah-part.pick:hover,.arkhron-harvest .ah-part.pick:focus-visible{border-color:#83c6a8}
+
+/* menu do Harvesting na aba do Hub */
+.ah-launch{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid #bda16d;border-radius:8px;background:#181e25;box-shadow:0 4px 14px #000a;pointer-events:auto}
+.ah-launch button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:auto;height:auto;min-height:34px;margin:0;padding:6px 14px 6px 8px;border:1px solid #ffffff20;border-radius:6px;background:#20252d;color:#f2e8d9;font-size:14px;white-space:nowrap;cursor:pointer}
+.ah-launch button i{width:22px;margin:0;text-align:center;color:#9cd5ba}
+.ah-launch button:hover,.ah-launch button:focus-visible{border-color:#8ed4b7;background:#2d3936}

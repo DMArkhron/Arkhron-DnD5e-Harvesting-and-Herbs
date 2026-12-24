@@ -16,7 +16,7 @@ https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/latest/
 
 ## Compatibilité
 
-- Version publiée **0.8.2**
+- Version publiée **0.9.1**
 - Foundry VTT **13.347+**
 - Système **dnd5e 5.3.0+**
 - Recommandé **arkhron-survival**
@@ -24,6 +24,6 @@ https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/latest/
 
 ## Liens
 
-- [Archive ZIP](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/download/v0.8.2/module.zip)
+- [Archive ZIP](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/download/v0.9.1/module.zip)
 - [GitHub Releases](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases)
 - [Problèmes et suggestions](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/issues)

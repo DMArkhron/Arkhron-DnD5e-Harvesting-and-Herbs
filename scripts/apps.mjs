@@ -3,6 +3,8 @@ import {pickMaterials,payCoins,toCp} from "./craft.mjs";
 import {PORTES,OCASIOES,BENCAOS,VIGOR,INCIDENTES,outcome} from "./banquet-data.mjs";
 import {po,fold,SOURCES} from "./logic.mjs";
 import {artPath} from "./art.mjs";
+import {tr} from "./i18n.mjs";
+import {cookDC} from "./macros.mjs";
 const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
 const DAY=86400;
 const esc=x=>foundry.utils.escapeHTML(String(x));
@@ -14,7 +16,7 @@ const warn=t=>{ui.notifications.warn(t);};
 async function take(item,n){const left=qty(item)-n;return left>0?item.update({"system.quantity":left}):item.delete();}
 const sumCp=list=>list.reduce((n,u)=>n+u.cp,0);
 let recipesCache;
-const recipes=async()=>recipesCache??=await foundry.utils.fetchJsonWithTimeout(`modules/${MOD}/data/recipes.json`);
+export const recipes=async()=>recipesCache??=await foundry.utils.fetchJsonWithTimeout(`modules/${MOD}/data/recipes.json`);
 
 // ====================== Oficina ======================
 const TABS=["Comum","Incomum","Raro","Muito raro","Lendário","Equipamento","Culinária"];
@@ -26,7 +28,7 @@ const itemDoc=r=>game.packs.get(`${MOD}.${r.pack}`)?.getDocument(r.itemId);
 export async function preview(r){
   const doc=await itemDoc(r);if(!doc)return null;
   const data=doc.toObject();
-  const text=String(data.system?.description?.value??"").replace(/<p><strong>(Peça principal|Complemento|Ferramenta|Criação):<\/strong>.*?<\/p>/g,"");
+  const text=String(data.system?.description?.value??"").replace(/<section class="ah-recipe">.*?<\/section>/gs,"").replace(/<p><strong>(Peça principal|Complemento|Ferramenta|Criação):<\/strong>.*?<\/p>/g,"");
   return {img:data.img,name:data.name,text};
 }
 
@@ -41,7 +43,7 @@ export function plan(actor,r,{coins=false,batches=1}={}){
     lines.push({label,need:n,have:n-left,ok:!left});if(left)ok=false;
   };
   if(r.ingredients){
-    for(const [name,n] of r.ingredients)need(name==="meat"?"Carne":name==="food"?"Alimento de coleta":name,n*batches,name==="meat"?isMeatItem:name==="food"?isFoodHerb:i=>i.name===name);
+    for(const [name,n] of r.ingredients)need(name==="meat"?tr("Carne"):name==="food"?tr("Alimento de coleta"):name,n*batches,name==="meat"?isMeatItem:name==="food"?isFoodHerb:i=>i.name===name);
     cost=Math.round((r.coins??0)*100)*batches;
   }else if(r.main){
     need(`${r.main.name} (${r.main.creature})`,r.main.qty,i=>i.name===r.main.name&&(!flag(i,"creature")||flag(i,"creature")===r.main.creature));
@@ -61,7 +63,7 @@ export function plan(actor,r,{coins=false,batches=1}={}){
       if(coins)cost+=res.deficit; // tags que faltam são compradas junto
       else ok=false;
     }
-    materials={tags:r.tags.join(", "),target:po(r.value),have:po(sumCp(res.picked)/100),excess:res.sum>target?po((res.sum-target)/100):"",deficit:res.deficit?po(res.deficit/100):"",missing:res.missing.join(", "),ok:covered,buy:coins&&!covered};
+    materials={tags:r.tags.map(t=>tr(t)).join(", "),target:po(r.value),have:po(sumCp(res.picked)/100),excess:res.sum>target?po((res.sum-target)/100):"",deficit:res.deficit?po(res.deficit/100):"",missing:res.missing.map(t=>tr(t)).join(", "),ok:covered,buy:coins&&!covered};
   }
   let currency=null;
   if(cost&&actor){currency=payCoins(actor.system.currency,cost);if(!currency)ok=false;}
@@ -76,15 +78,16 @@ function proficiency(actor,r){
 export class OficinaApp extends HandlebarsApplicationMixin(ApplicationV2){
   s={actorId:"",source:"todas",tab:"Comum",search:"",recipe:null,coins:false,batches:1,total:""};
   static DEFAULT_OPTIONS={id:"arkhron-harvest-oficina",classes:["arkhron-harvest"],window:{title:"Harvesting & Herbs — Oficina",resizable:true},position:{width:760,height:700},
-    actions:{actor:OficinaApp.#actor,tab:OficinaApp.#tab,recipe:OficinaApp.#recipe,make:OficinaApp.#make,show:OficinaApp.#show,sheet:OficinaApp.#sheet}};
+    actions:{actor:OficinaApp.#actor,aba:OficinaApp.#tab,recipe:OficinaApp.#recipe,make:OficinaApp.#make,show:OficinaApp.#show,sheet:OficinaApp.#sheet}};
   static PARTS={main:{template:`modules/${MOD}/templates/oficina.hbs`,scrollable:[".ah-body",".ah-recipes"]}};
+  get title(){return `Harvesting & Herbs — ${tr("Oficina")}`;}
   async _prepareContext(){
     const all=await recipes(),s=this.s,actors=chars();
     if(!s.actorId&&actors.length)s.actorId=actors[0].id;
     const actor=game.actors.get(s.actorId);
     const origin=r=>s.source==="todas"||(r.source??"base")===s.source;
     const list=all.filter(r=>r.rarity===s.tab&&origin(r)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
-    const rows=list.map(r=>({id:r.id,name:r.name,category:r.category+(r.source?" · "+(SOURCES.find(x=>x[0]===r.source)?.[1]??r.source):""),key:fold(r.name),sel:s.recipe===r.id,ready:plan(actor,r,{coins:s.coins}).ok}));
+    const rows=list.map(r=>({id:r.id,name:r.name,category:tr(r.category)+(r.source?" · "+(SOURCES.find(x=>x[0]===r.source)?.[1]??r.source):""),key:fold(r.name),sel:s.recipe===r.id,ready:plan(actor,r,{coins:s.coins}).ok}));
     const r=list.find(x=>x.id===s.recipe);
     let d=null,item=null;
     for(const row of rows){
@@ -95,9 +98,9 @@ export class OficinaApp extends HandlebarsApplicationMixin(ApplicationV2){
     if(r){
       item=await preview(r);
       const p=plan(actor,r,{coins:s.coins,batches:s.batches});
-      d={...r,...p,food:!!r.ingredients,output:r.ingredients?s.batches:r.outQty,hasTool:proficiency(actor,r),actorName:actor?.name,total:s.total};
+      d={...r,...p,toolName:tr(r.toolName),cd:r.cd&&cookDC(r.cd,r.id),food:!!r.ingredients,output:r.ingredients?s.batches:r.outQty,hasTool:proficiency(actor,r),actorName:actor?.name,total:s.total};
     }
-    return {s,d,item,actors:actors.map(a=>({id:a.id,name:a.name,img:a.img,sel:a.id===s.actorId})),tabs:TABS.map(t=>({id:t,sel:t===s.tab,n:all.filter(r=>r.rarity===t&&origin(r)).length})),sources:[["todas","Todas as fontes"],["base","Manual dos Monstros"],...SOURCES].map(([id,label])=>({id,label,sel:id===s.source})),rows,head:artPath("ferramentas-de-extrator")};
+    return {s,d,item,actors:actors.map(a=>({id:a.id,name:a.name,img:a.img,sel:a.id===s.actorId})),tabs:TABS.map(t=>({id:t,label:tr(t),sel:t===s.tab,n:all.filter(r=>r.rarity===t&&origin(r)).length})),sources:[["todas","Todas as fontes"],["base","Manual dos Monstros"],...SOURCES].map(([id,label])=>({id,label:tr(label),sel:id===s.source})),rows,head:artPath("ferramentas-de-extrator")};
   }
   _onRender(context,options){
     super._onRender(context,options);
@@ -110,12 +113,12 @@ export class OficinaApp extends HandlebarsApplicationMixin(ApplicationV2){
     el.querySelector("[name=batches]")?.addEventListener("change",e=>{s.batches=Math.max(1,Math.floor(Number(e.target.value)||1));this.render();});
   }
   static #actor(_e,t){this.s.actorId=t.dataset.id;this.render();}
-  static #tab(_e,t){Object.assign(this.s,{tab:t.dataset.tab,recipe:null,search:"",batches:1,total:""});this.render();}
+  static #tab(_e,t){Object.assign(this.s,{tab:t.dataset.aba,recipe:null,search:"",batches:1,total:""});this.render();}
   static #recipe(_e,t){Object.assign(this.s,{recipe:t.dataset.id,batches:1,total:""});this.render();}
   static async #show(){
     const r=(await recipes()).find(x=>x.id===this.s.recipe),item=r&&await preview(r);
-    if(!item)return warn("Escolha uma receita.");
-    await ChatMessage.create({speaker:{alias:"Oficina"},content:`<div class="ah-chatcard"><img src="${item.img}" alt="" width="96" height="96"><h3>${esc(item.name)}</h3>${item.text}</div>`});
+    if(!item)return warn(tr("Escolha uma receita."));
+    await ChatMessage.create({speaker:{alias:tr("Oficina")},content:`<div class="ah-chatcard"><img src="${item.img}" alt="" width="96" height="96"><h3>${esc(item.name)}</h3>${item.text}</div>`});
   }
   static async #sheet(){
     const r=(await recipes()).find(x=>x.id===this.s.recipe),doc=r&&await itemDoc(r);
@@ -125,26 +128,26 @@ export class OficinaApp extends HandlebarsApplicationMixin(ApplicationV2){
     if(this.busy)return;this.busy=true;
     try{
       const s=this.s,actor=game.actors.get(s.actorId),r=(await recipes()).find(x=>x.id===s.recipe);
-      if(!actor||!r)return warn("Escolha o personagem e a receita.");
-      if(r.ingredients&&String(s.total).trim()==="")return warn("Digite o resultado do teste de cozinha.");
+      if(!actor||!r)return warn(tr("Escolha o personagem e a receita."));
+      if(r.ingredients&&String(s.total).trim()==="")return warn(tr("Digite o resultado do teste de cozinha."));
       const p=plan(actor,r,{coins:s.coins,batches:r.ingredients?s.batches:1});
-      if(!p.ok)return warn("Faltam ingredientes ou moedas.");
+      if(!p.ok)return warn(tr("Faltam ingredientes ou moedas."));
       const source=(await game.packs.get(`${MOD}.${r.pack}`).getDocument(r.itemId)).toObject();
       delete source._id;delete source.folder;
       source.system.quantity=r.ingredients?s.batches:r.outQty;
       let result="";
       if(r.ingredients){
-        const ok=Number(s.total)>=r.cd;
+        const cd=cookDC(r.cd,r.id),ok=Number(s.total)>=cd;
         source.flags??={};source.flags[MOD]={...source.flags[MOD],perish:1,dish:true};
         if(!ok){source.name+=" (preparo simples)";source.flags["arkhron-survival"]={provision:{kind:"food",relief:0,skill:"",bonus:0}};source.system.description.value="<p>O preparo falhou: alimenta, sem Alívio extra nem bônus.</p>";}
-        result=`<p>Cozinha: ${esc(s.total)} contra CD ${r.cd} — <strong>${ok?"sucesso":"falha"}</strong></p>`;
+        result=`<p>${esc(s.total)} / ${tr("CD")} ${cd}: <strong>${tr(ok?"sucesso":"falha")}</strong></p>`;
       }
       await actor.createEmbeddedDocuments("Item",[source]);
       for(const [item,n] of p.used)await take(item,n);
       if(p.cost)await actor.update({"system.currency":p.currency});
-      await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<h3>Oficina</h3><p>${esc(actor.name)} produziu <strong>${source.system.quantity} × ${esc(source.name)}</strong>.</p>${result}${r.days?`<p>Tempo de trabalho: ${r.days} dia(s) · ${esc(r.toolName)}</p>`:""}${p.costText?`<p>Moedas gastas: ${p.costText}</p>`:""}`});
+      await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<h3>${tr("Oficina")}</h3><p>${esc(actor.name)}: <strong>${source.system.quantity} × ${esc(source.name)}</strong></p>${result}${r.days?`<p>${tr("Tempo de trabalho")}: ${r.days} ${tr("dia(s)")} · ${esc(tr(r.toolName))}</p>`:""}${p.costText?`<p>${tr("Moedas")}: ${p.costText}</p>`:""}`});
       s.total="";this.render();
-    }catch(error){console.error(MOD,error);ui.notifications.error("Não foi possível produzir o item.");}
+    }catch(error){console.error(MOD,error);ui.notifications.error(tr("Não foi possível concluir."));}
     finally{this.busy=false;}
   }
 }
@@ -189,10 +192,10 @@ export class BanquetApp extends HandlebarsApplicationMixin(ApplicationV2){
   async _prepareContext(){
     const x=this.state(),{s,p}=x;
     const suggested=Object.entries(PORTES).filter(([,v])=>v.level<=(x.level||1)).at(-1)?.[0];
-    const o=s.total===""?null:outcome(s.porte,s.occasion,Number(s.total));
+    const o=s.total===""?null:outcome(s.porte,s.occasion,Number(s.total),cookDC(PORTES[s.porte].dc,s.porte));
     s.boons=s.boons.slice(0,p.boons);
     return {s,p,done:s.done,head:artPath("banquete"),level:x.level,cost:po(x.cost),need:x.need,portions:Math.max(0,x.portions),problems:x.problems,ready:!x.problems.length,
-      portes:Object.entries(PORTES).map(([id,v])=>({id,...v,cost:po(v.cost),sel:id===s.porte,suggested:id===suggested,high:v.boons>0})),
+      portes:Object.entries(PORTES).map(([id,v])=>({id,...v,dc:cookDC(v.dc,id),cost:po(v.cost),sel:id===s.porte,suggested:id===suggested,high:v.boons>0})),
       occasions:Object.entries(OCASIOES).map(([id,v])=>({id,...v,sel:id===s.occasion})),
       where:OCASIOES[s.occasion].where,
       guests:x.all.map(a=>({id:a.id,name:a.name,img:a.img,level:a.system.details?.level,fed:fed(a),sel:x.guests.includes(a)})),
@@ -222,7 +225,7 @@ export class BanquetApp extends HandlebarsApplicationMixin(ApplicationV2){
       const x=this.state(),{s,p,guests,honor}=x;
       if(x.problems.length)return warn(x.problems[0]);
       if(s.total==="")return warn("Digite o resultado do teste do anfitrião.");
-      const o=outcome(s.porte,s.occasion,Number(s.total));
+      const o=outcome(s.porte,s.occasion,Number(s.total),cookDC(PORTES[s.porte].dc,s.porte));
       if(o.boons&&s.boons.length<o.boons)return warn(`Escolha ${o.boons} bênção(ões).`);
       const incident=o.incident?INCIDENTES[(await new Roll("1d6").evaluate()).total-1]:"";
       // a peça de honra é escolhida antes das porções comuns
@@ -267,7 +270,7 @@ export class BanquetApp extends HandlebarsApplicationMixin(ApplicationV2){
       const boonText=o.boons?s.boons.map(b=>BENCAOS[b].name):[];
       if(o.boons&&element)boonText.push(`Resistência a ${element}`);
       if(o.boons&&skill)boonText.push("+2 na perícia da peça de honra");
-      s.done={porte:p.name,occasion:OCASIOES[s.occasion].name,cost:po(x.cost),relief:o.relief,dice:o.dice?`${o.dice}d${p.die}`:"",incident,honor:honorName,boons:boonText.join(" · "),names:guests.map(a=>a.name).join(", "),total:s.total,dc:p.dc};
+      s.done={porte:p.name,occasion:OCASIOES[s.occasion].name,cost:po(x.cost),relief:o.relief,dice:o.dice?`${o.dice}d${p.die}`:"",incident,honor:honorName,boons:boonText.join(" · "),names:guests.map(a=>a.name).join(", "),total:s.total,dc:cookDC(p.dc,s.porte)};
       const d=s.done;
       await ChatMessage.create({speaker:{alias:"Banquete"},content:`<h3>${d.porte} — ${d.occasion}</h3><p>Anfitrião ${esc(d.total)} contra CD ${d.dc} · Custo: ${d.cost}</p>${d.honor?`<p>Peça de honra: ${esc(d.honor)}</p>`:""}<p>Alívio de estresse: <strong>${d.relief}</strong>${d.dice?` · Brinde: <strong>${d.dice}</strong>`:""}</p>${d.boons?`<p>Bênçãos (24 h): ${d.boons}</p>`:""}${d.incident?`<p><strong>Incidente:</strong> ${d.incident}</p>`:""}<p>Convidados: ${esc(d.names)}</p>`});
       this.render();
@@ -275,6 +278,6 @@ export class BanquetApp extends HandlebarsApplicationMixin(ApplicationV2){
     finally{this.busy=false;}
   }
 }
-const open=(Cls)=>{let app;return()=>{if(!game.user.isGM)return warn("Apenas o mestre pode abrir esta tela.");app??=new Cls();app.render({force:true});return app;};};
+const open=(Cls)=>{let app;return(setup)=>{if(!game.user.isGM)return warn(tr("Apenas o mestre pode abrir esta tela."));app??=new Cls();if(setup&&typeof setup==="object")Object.assign(app.s,setup);app.render({force:true});return app;};};
 export const openOficina=open(OficinaApp);
 export const openBanquet=open(BanquetApp);

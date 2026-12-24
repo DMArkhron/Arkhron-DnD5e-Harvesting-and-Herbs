@@ -1,35 +1,35 @@
 <div class="ah-root">
-  <header class="ah-hero"><img class="ah-art" src="{{head}}" alt=""><div><h2>Oficina</h2><small>Receitas com as partes colhidas</small></div></header>
-  <div class="ah-actors">{{#each actors}}<button type="button" data-action="actor" data-id="{{id}}" class="{{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{else}}<p>Nenhum personagem no mundo.</p>{{/each}}</div>
-  <nav class="ah-tabs">{{#each tabs}}<button type="button" data-action="tab" data-tab="{{id}}" class="{{#if sel}}on{{/if}}">{{id}} <small>{{n}}</small></button>{{/each}}</nav>
+  <header class="ah-hero"><img class="ah-art" src="{{head}}" alt=""><div><h2>{{ahT "Oficina"}}</h2><small>{{ahT "Receitas com as partes colhidas"}}</small></div></header>
+  <div class="ah-actors">{{#each actors}}<button type="button" data-action="actor" data-id="{{id}}" class="{{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{else}}<p>{{ahT "Nenhum personagem no mundo."}}</p>{{/each}}</div>
+  <nav class="ah-tabs">{{#each tabs}}<button type="button" data-action="aba" data-aba="{{id}}" class="{{#if sel}}on{{/if}}">{{label}} <small>{{n}}</small></button>{{/each}}</nav>
   <div class="ah-split">
     <aside>
       <select name="source">{{#each sources}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select>
-      <input type="search" name="search" value="{{s.search}}" placeholder="Buscar receita">
-      <div class="ah-recipes">{{#each rows}}<button type="button" class="ah-card {{#if sel}}on{{/if}}" data-action="recipe" data-id="{{id}}" data-key="{{key}}"><img class="ah-art" src="{{img}}" alt=""><span><strong>{{name}}</strong><small>{{category}}</small></span>{{#if ready}}<i class="fa-solid fa-circle-check ah-ok" title="Pode produzir"></i>{{/if}}</button>{{/each}}</div>
+      <input type="search" name="search" value="{{s.search}}" placeholder="{{ahT "Buscar receita"}}">
+      <div class="ah-recipes">{{#each rows}}<button type="button" class="ah-card {{#if sel}}on{{/if}}" data-action="recipe" data-id="{{id}}" data-key="{{key}}"><img class="ah-art" src="{{img}}" alt=""><span><strong>{{name}}</strong><small>{{category}}</small></span>{{#if ready}}<i class="fa-solid fa-circle-check ah-ok" title="{{ahT "Pode produzir"}}"></i>{{/if}}</button>{{/each}}</div>
     </aside>
     <div class="ah-body">
     {{#if d}}
       <section class="ah-box">
         {{#if item}}<div class="ah-item"><img src="{{item.img}}" alt="{{d.name}}"><div><h3>{{d.name}}</h3><div class="ah-desc">{{{item.text}}}</div></div></div>
-        <div class="ah-item-actions"><button type="button" data-action="show"><i class="fa-solid fa-comment"></i> Mostrar no chat</button><button type="button" data-action="sheet"><i class="fa-solid fa-scroll"></i> Ver ficha</button></div>
+        <div class="ah-item-actions"><button type="button" data-action="show"><i class="fa-solid fa-comment"></i> {{ahT "Mostrar no chat"}}</button><button type="button" data-action="sheet"><i class="fa-solid fa-scroll"></i> {{ahT "Ver ficha"}}</button></div>
         {{else}}<h3>{{d.name}}</h3>{{/if}}
         <div class="ah-chips">
-          <span><i class="fa-solid fa-screwdriver-wrench"></i> {{d.toolName}}{{#if d.hasTool}} ✓{{else}} — sem proficiência registrada{{/if}}</span>
-          {{#if d.days}}<span><i class="fa-solid fa-hourglass"></i> {{d.days}} dia(s)</span>{{/if}}
-          {{#if d.food}}<span><i class="fa-solid fa-fire-burner"></i> CD {{d.cd}}</span>{{/if}}
-          <span><i class="fa-solid fa-box"></i> Produz {{d.output}}</span>
+          <span><i class="fa-solid fa-screwdriver-wrench"></i> {{d.toolName}}{{#if d.hasTool}} ✓{{else}} — {{ahT "sem proficiência registrada"}}{{/if}}</span>
+          {{#if d.days}}<span><i class="fa-solid fa-hourglass"></i> {{d.days}} {{ahT "dia(s)"}}</span>{{/if}}
+          {{#if d.food}}<span><i class="fa-solid fa-fire-burner"></i> {{ahT "CD"}} {{d.cd}}</span>{{/if}}
+          <span><i class="fa-solid fa-box"></i> {{ahT "Produz"}} {{d.output}}</span>
         </div>
       </section>
       {{#each d.lines}}<div class="ah-need {{#if ok}}ok{{else}}no{{/if}}"><i class="fa-solid {{#if ok}}fa-check{{else}}fa-xmark{{/if}}"></i><span>{{label}}</span><b>{{have}}/{{need}}</b></div>{{/each}}
-      {{#with d.materials}}<div class="ah-need {{#if ok}}ok{{else}}{{#if buy}}ok{{else}}no{{/if}}{{/if}}"><i class="fa-solid {{#if ok}}fa-check{{else}}{{#if buy}}fa-coins{{else}}fa-xmark{{/if}}{{/if}}"></i><span>Materiais ({{tags}}){{#if missing}}<small>Falta a tag: {{missing}}</small>{{/if}}{{#if excess}}<small>Sobra sem troco: {{excess}}</small>{{/if}}{{#if deficit}}<small>Falta: {{deficit}}</small>{{/if}}</span><b>{{have}} / {{target}}</b></div>{{/with}}
-      {{#unless d.food}}{{#if d.materials}}<label class="ah-check"><input type="checkbox" name="coins" {{#if s.coins}}checked{{/if}}> Comprar o que faltar de materiais com as moedas do personagem</label>{{/if}}{{/unless}}
-      {{#if d.costText}}<div class="ah-need {{#if d.noCoins}}no{{else}}ok{{/if}}"><i class="fa-solid fa-coins"></i><span>Moedas{{#if d.noCoins}} (insuficientes){{/if}}</span><b>{{d.costText}}</b></div>{{/if}}
-      {{#if d.food}}<section class="ah-roll"><label>Resultado do teste<input type="number" name="total" value="{{d.total}}" placeholder="?"></label><div><label class="ah-check">Porções <input type="number" name="batches" min="1" value="{{s.batches}}"></label></div></section>{{/if}}
+      {{#with d.materials}}<div class="ah-need {{#if ok}}ok{{else}}{{#if buy}}ok{{else}}no{{/if}}{{/if}}"><i class="fa-solid {{#if ok}}fa-check{{else}}{{#if buy}}fa-coins{{else}}fa-xmark{{/if}}{{/if}}"></i><span>{{ahT "Materiais"}} ({{tags}}){{#if missing}}<small>{{ahT "Falta o tipo:"}} {{missing}}</small>{{/if}}{{#if excess}}<small>{{ahT "Sobra sem troco:"}} {{excess}}</small>{{/if}}{{#if deficit}}<small>{{ahT "Falta:"}} {{deficit}}</small>{{/if}}</span><b>{{have}} / {{target}}</b></div>{{/with}}
+      {{#unless d.food}}{{#if d.materials}}<label class="ah-check"><input type="checkbox" name="coins" {{#if s.coins}}checked{{/if}}> {{ahT "Comprar o que faltar de materiais com as moedas do personagem"}}</label>{{/if}}{{/unless}}
+      {{#if d.costText}}<div class="ah-need {{#if d.noCoins}}no{{else}}ok{{/if}}"><i class="fa-solid fa-coins"></i><span>{{ahT "Moedas"}}{{#if d.noCoins}} {{ahT "(insuficientes)"}}{{/if}}</span><b>{{d.costText}}</b></div>{{/if}}
+      {{#if d.food}}<section class="ah-roll"><label>{{ahT "Resultado do teste"}}<input type="number" name="total" value="{{d.total}}" placeholder="?"></label><div><label class="ah-check">{{ahT "Porções"}} <input type="number" name="batches" min="1" value="{{s.batches}}"></label></div></section>{{/if}}
     {{else}}
-      <p class="ah-empty">Escolha uma receita na lista. O selo verde marca as que o personagem já pode produzir.</p>
+      <p class="ah-empty">{{ahT "Escolha uma receita na lista. O selo verde marca as que o personagem já pode produzir."}}</p>
     {{/if}}
     </div>
   </div>
-  <footer class="ah-foot"><button type="button" class="ah-primary" data-action="make" {{#unless d.ok}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> Produzir{{#if d.actorName}} para {{d.actorName}}{{/if}}</button></footer>
+  <footer class="ah-foot"><button type="button" class="ah-primary" data-action="make" {{#unless d.ok}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{ahT "Produzir"}}{{#if d.actorName}}: {{d.actorName}}{{/if}}</button></footer>
 </div>

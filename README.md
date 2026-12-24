@@ -10,11 +10,15 @@ Consulte o que pode ser colhido de uma criatura, acompanhe o estado da carcaça 
 
 ## 🎯 Principais recursos
 
-- 🗡️ **Painel de colheita** — Selecione a criatura, o estado da carcaça, o personagem e a ferramenta. O painel reúne as informações para conduzir o teste e entregar as partes encontradas.
-- 📚 **Compêndios** — Consulte tabelas de colheita, partes de criaturas, ervas, ferramentas, receitas, magias e macros.
+- 🗡️ **Colheita de três jeitos** — Use o teste do jogador, sorteie ou escolha as partes à mão. O loot vai direto para a ficha.
+- 🐲 **Painel do mestre** — Atalhos, dificuldade com prévia das chances, opções de loot e consulta rápida de criaturas, itens, comidas e ervas.
+- 🎯 **Dificuldade ajustável** — Some um valor em todas as CDs, use números quebrados, sorteie ou escreva os seus.
+- 🎲 **Tabelas roláveis** — Uma tabela por criatura, mais tabelas rápidas de ervas, itens, partes e estado da carcaça.
+- 🌿 **Coleta de ervas** — Escolha o ambiente, peça o teste, gere o loot e entregue à ficha que quiser, sem selecionar token.
+- 🌐 **Sete idiomas na interface** — Português, inglês, espanhol, russo, alemão, francês e italiano. O conteúdo dos compêndios está em português.
+- 📚 **Oito compêndios em uma pasta** — Guia, receitas, itens, ervas e comidas, tabelas rápidas, colheita por criatura, partes e macros.
 - ⚒️ **Oficina de criação** — Consulte receitas e use os materiais colhidos para fabricar itens.
 - 🍲 **Banquetes** — Prepare refeições e aplique os benefícios aos convidados.
-- 🎨 **Ícones no inventário** — A v0.8.2 traz 28 novos ícones, 19 recortes refeitos e a macro **Atualizar artes da colheita**.
 - 🐉 **Integrações opcionais** — Abra a colheita pelo Arkhron Hub ou use a integração com o Survival & Rest para o estresse em banquetes.
 
 ## ⚙️ Compatibilidade
@@ -38,11 +42,12 @@ https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/latest/
 
 ### Instalação manual
 
-Baixe o [ZIP da release v0.8.2](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/download/v0.8.2/module.zip). Com o Foundry fechado, extraia o conteúdo para `Data/modules/arkhron-harvest`, de modo que o manifesto fique em `Data/modules/arkhron-harvest/module.json`. Abra o Foundry e ative o módulo no mundo.
+Baixe o [ZIP da release v0.9.1](https://github.com/DMArkhron/Arkhron-DnD5e-Harvesting-and-Herbs/releases/download/v0.9.1/module.zip). Com o Foundry fechado, extraia o conteúdo para `Data/modules/arkhron-harvest`, de modo que o manifesto fique em `Data/modules/arkhron-harvest/module.json`. Abra o Foundry e ative o módulo no mundo.
 
 ## 🎮 Primeiros passos
 
-- Como mestre, abra a colheita com **Shift+H**, pelo dragão do **Arkhron Hub** ou pelo botão de colheita nas ferramentas de **Tokens** quando o Hub estiver desativado.
+- Como mestre, abra a colheita com **Shift+H**, pelo ícone de broto na aba do **Arkhron Hub** ou nas ferramentas de **Tokens** quando o Hub estiver desativado.
+- Mude a dificuldade em **Configurar opções → Harvesting & Herbs → Abrir painel do mestre**.
 - Escolha uma criatura e informe o estado da carcaça antes de conduzir o teste.
 - Abra os compêndios de **Harvesting & Herbs** para consultar receitas, o handout de regras e as macros do módulo.
 

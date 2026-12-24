@@ -24,8 +24,8 @@ export const BENCAOS={
 };
 export const VIGOR={1:10,2:20,3:40};
 export const INCIDENTES=["Disputa de lugar na mesa","Um brinde mal escolhido reabre uma rixa antiga","A comida acaba antes do terceiro serviço","Um duelo é desafiado sobre a mesa","Um segredo escapa de um convidado embriagado","Suspeita de veneno no cálice de honra"];
-export function outcome(porte,occasion,total){
-  const p=PORTES[porte],margin=total-p.dc;
+export function outcome(porte,occasion,total,dc=PORTES[porte].dc){
+  const p=PORTES[porte],margin=total-dc;
   return {margin,
     relief:margin<=-5?Math.floor(p.relief/2):p.relief+(occasion==="vitoria"&&margin>=0?2:0),
     dice:margin>=5?2+(p.extraDie??0):margin>=0?1+(p.extraDie??0):0,

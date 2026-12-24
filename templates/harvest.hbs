@@ -1,53 +1,64 @@
 <div class="ah-root">
-  <header class="ah-hero"><img class="ah-art" src="{{heroImg}}" alt=""><div><h2>{{#if c}}{{c.name}}{{else}}Colheita{{/if}}</h2><small>{{#if c}}ND {{c.cr}} · {{c.group}} · {{skill}}{{else}}Arkhron [D&amp;D5e] — Harvesting &amp; Herbs{{/if}}</small></div></header>
+  <header class="ah-hero"><img class="ah-art" src="{{heroImg}}" alt=""><div><h2>{{#if c}}{{c.name}}{{else}}{{ahT "Colheita"}}{{/if}}</h2><small>{{#if c}}{{ahT "ND"}} {{c.cr}} · {{groupLabel}} · {{skill}}{{else}}Arkhron [D&amp;D5e] — Harvesting &amp; Herbs{{/if}}</small></div><button type="button" class="ah-gear" data-action="master" title="{{ahT "Dificuldade e opções"}}" aria-label="{{ahT "Dificuldade e opções"}}"><i class="fa-solid fa-sliders"></i></button></header>
   <nav class="ah-steps">{{#each steps}}<button type="button" data-action="goto" data-step="{{n}}" class="{{#if on}}on{{/if}}{{#if done}}done{{/if}}" {{#unless done}}tabindex="-1"{{/unless}}><b>{{#if done}}<i class="fa-solid fa-check"></i>{{else}}{{n}}{{/if}}</b> {{label}}</button>{{/each}}</nav>
   <div class="ah-body">
   {{#if is1}}
-    <section class="ah-box"><h3><i class="fa-solid fa-paw"></i> Tipo de criatura</h3>
-      <div class="ah-grid">{{#each groups}}<button type="button" class="ah-tile" data-action="group" data-group="{{name}}"><i class="fa-solid {{icon}}"></i><strong>{{name}}</strong><small>{{count}}</small></button>{{/each}}</div>
+    <section class="ah-box"><h3><i class="fa-solid fa-paw"></i> {{ahT "Qual criatura?"}}</h3>
+      <input type="search" name="any" value="{{s.any}}" placeholder="{{ahT "Digite o nome ou escolha o tipo abaixo"}}"><div class="ah-list" data-any hidden></div>
+      <div class="ah-grid">{{#each groups}}<button type="button" class="ah-tile" data-action="group" data-group="{{name}}"><i class="fa-solid {{icon}}"></i><strong>{{label}}</strong><small>{{count}}</small></button>{{/each}}</div>
     </section>
   {{/if}}
   {{#if is2}}
-    <section class="ah-box"><h3><i class="fa-solid fa-magnifying-glass"></i> Qual criatura? — {{s.group}}</h3>
+    <section class="ah-box"><h3><i class="fa-solid fa-magnifying-glass"></i> {{ahT "Qual criatura?"}} — {{groupLabel}}</h3>
       <div class="ah-row">
-        <input type="search" name="search" value="{{s.search}}" placeholder="Buscar pelo nome">
+        <input type="search" name="search" value="{{s.search}}" placeholder="{{ahT "Buscar pelo nome"}}">
         <select name="source">{{#each sources}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select>
       </div>
-      <div class="ah-list">{{#each list}}<button type="button" class="ah-card" data-action="creature" data-id="{{id}}" data-key="{{key}}" data-source="{{source}}"><strong>{{name}}</strong><small>ND {{cr}}{{#if size}} · {{size}}{{/if}}{{#if book}} · {{book}}{{/if}}</small></button>{{/each}}</div>
+      <div class="ah-list">{{#each list}}<button type="button" class="ah-card" data-action="creature" data-id="{{id}}" data-key="{{key}}" data-source="{{source}}"><strong>{{name}}</strong><small>{{ahT "ND"}} {{cr}}{{#if size}} · {{size}}{{/if}}{{#if book}} · {{book}}{{/if}}</small></button>{{/each}}</div>
     </section>
   {{/if}}
   {{#if is3}}
     <div class="ah-states">{{#each states}}<button type="button" data-action="state" data-state="{{id}}" class="ah-state {{id}} {{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><img class="ah-art" src="{{img}}" alt=""><span>{{label}}</span></button>{{/each}}</div>
+    <nav class="ah-tabs">{{#each modes}}<button type="button" data-action="mode" data-mode="{{id}}" class="{{#if sel}}on{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}</nav>
+    {{#if teste}}
     <section class="ah-tell">
-      <h3><i class="fa-solid fa-comment-dots"></i> Diga ao jogador</h3>
-      <p class="ah-say">"{{info.say}} Faça um teste de <strong>{{skill}}</strong>."</p>
+      <h3><i class="fa-solid fa-comment-dots"></i> {{ahT "Diga ao jogador"}}</h3>
+      <p class="ah-say">"{{info.say}} {{ahT "Faça um teste de:"}} <strong>{{skill}}</strong>."</p>
       <div class="ah-chips">
-        <span><i class="fa-solid fa-dice-d20"></i> Sem modificador pelo estado</span>
-        <span><i class="fa-solid fa-screwdriver-wrench"></i> Ferramentas de Extrator: Vantagem</span>
+        <span><i class="fa-solid fa-dice-d20"></i> {{ahT "Sem modificador pelo estado"}}</span>
+        <span><i class="fa-solid fa-screwdriver-wrench"></i> {{ahT "Ferramentas de Extrator: Vantagem"}}</span>
         {{#each info.notes}}<span class="gm"><i class="fa-solid fa-eye-slash"></i> {{this}}</span>{{/each}}
-        {{#if s.minus5}}<span class="gm"><i class="fa-solid fa-eye-slash"></i> Cutelo: CDs −5.</span>{{/if}}
+        {{#if s.minus5}}<span class="gm"><i class="fa-solid fa-eye-slash"></i> {{ahT "Cutelo: CDs −5."}}</span>{{/if}}
       </div>
     </section>
     <section class="ah-roll">
-      <label>Resultado do jogador<input type="number" name="total" value="{{s.total}}" placeholder="?"></label>
-      <div><strong data-count></strong><label class="ah-check"><input type="checkbox" name="minus5" {{#if s.minus5}}checked{{/if}}> Cutelo do Mestre Extrator</label></div>
+      <label>{{ahT "Resultado do jogador"}}<input type="number" name="total" value="{{s.total}}" placeholder="?"></label>
+      <div><strong data-count></strong><label class="ah-check"><input type="checkbox" name="minus5" {{#if s.minus5}}checked{{/if}}> {{ahT "Cutelo do Mestre Extrator"}}</label></div>
     </section>
-    <div class="ah-parts">{{#each parts}}<article class="ah-part" data-dc="{{dcNow}}"><img class="ah-art" src="{{img}}" alt=""><div><strong>{{name}}</strong><small>{{qty}}{{#if ../half}} ÷ 2{{/if}} · {{price}}</small></div><span class="ah-dc">CD {{dcNow}}</span></article>{{/each}}</div>
+    {{/if}}
+    {{#if sorteio}}<section class="ah-box">
+      <h3><i class="fa-solid fa-shuffle"></i> {{ahT "Sortear sem teste"}}</h3>
+      <label class="ah-field">{{ahT "Como sortear"}}<select name="drawKind"><option value="dado" {{#if dado}}selected{{/if}}>{{ahT "Rolar um dado contra as CDs"}}</option><option value="partes" {{#unless dado}}selected{{/unless}}>{{ahT "Tirar ao acaso"}}</option></select></label>
+      {{#if dado}}<label class="ah-field">{{ahT "Dado"}}<input type="text" name="formula" value="{{s.formula}}"></label>{{else}}<label class="ah-field">{{ahT "Quantas"}}<input type="number" name="count" min="1" value="{{s.count}}"></label>{{/if}}
+    </section>{{/if}}
+    {{#if mao}}<section class="ah-box"><h3><i class="fa-solid fa-hand-pointer"></i> {{ahT "Clique no que o grupo conseguiu"}}</h3><p class="ah-hint">{{ahT "A quantidade de cada uma é rolada ao confirmar."}}</p></section>{{/if}}
+    <div class="ah-parts">{{#each parts}}<article class="ah-part {{#if picked}}hit{{/if}} {{#if ../mao}}pick{{/if}}" data-dc="{{dcNow}}" {{#if ../mao}}data-action="pick" data-i="{{i}}" role="button" tabindex="0" aria-pressed="{{picked}}"{{/if}}><img class="ah-art" src="{{img}}" alt=""><div><strong>{{name}}</strong><small>{{../half}}{{qty}} · {{price}} {{ahT "cada"}}</small></div><span class="ah-dc">{{ahT "CD"}} {{dcNow}}</span></article>{{/each}}</div>
+    <div class="ah-pills">{{#if random}}<button type="button" data-action="reseed"><i class="fa-solid fa-shuffle"></i> {{ahT "Sortear outras CDs"}}</button>{{/if}}<button type="button" data-action="table"><i class="fa-solid fa-table-list"></i> {{ahT "Criar tabela rolável"}}</button></div>
   {{/if}}
   {{#if is4}}
-    <div class="ah-summary"><span><i class="fa-solid fa-dice-d20"></i> Teste {{s.result.total}}</span><strong><i class="fa-solid fa-coins"></i> {{s.result.value}}</strong></div>
-    {{#if s.result.empty}}<p class="ah-empty"><i class="fa-solid fa-ban"></i> Nenhuma parte obtida.</p>{{else}}
-    <div class="ah-parts">{{#each s.result.rows}}<article class="ah-part hit"><img class="ah-art" src="{{img}}" alt=""><div><strong>{{name}}</strong><small>{{unit}} cada · total {{sum}}</small></div><span class="ah-qty">×{{quantity}}</span></article>{{/each}}</div>
-    <section class="ah-box"><h3><i class="fa-solid fa-hand-holding"></i> Quem recebe?</h3>
-      <div class="ah-actors">{{#each actors}}<button type="button" data-action="actor" data-id="{{id}}" class="{{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{else}}<p>Nenhum personagem no mundo.</p>{{/each}}</div>
+    <div class="ah-summary"><span><i class="fa-solid fa-dice-d20"></i> {{s.result.how}}</span><strong><i class="fa-solid fa-coins"></i> {{s.result.value}}</strong></div>
+    {{#if s.result.empty}}<p class="ah-empty"><i class="fa-solid fa-ban"></i> {{ahT "Nenhuma parte obtida."}}</p>{{else}}
+    <div class="ah-parts">{{#each s.result.rows}}<article class="ah-part hit"><img class="ah-art" src="{{img}}" alt=""><div><strong>{{name}}</strong><small>{{unit}} {{ahT "cada"}} · {{ahT "total"}} {{sum}}</small></div><span class="ah-qty">×{{quantity}}</span></article>{{/each}}</div>
+    <section class="ah-box"><h3><i class="fa-solid fa-hand-holding"></i> {{ahT "Quem recebe?"}}</h3>
+      <div class="ah-actors">{{#each actors}}<button type="button" data-action="actor" data-id="{{id}}" class="{{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><img src="{{img}}" alt=""><span>{{name}}</span></button>{{else}}<p>{{ahT "Nenhum personagem no mundo."}}</p>{{/each}}</div>
     </section>
     {{/if}}
   {{/if}}
   </div>
   <footer class="ah-foot">
-    {{#if is1}}<button type="button" data-action="tool" data-tool="oficina"><i class="fa-solid fa-hammer"></i> Oficina</button><button type="button" data-action="tool" data-tool="banquete"><i class="fa-solid fa-champagne-glasses"></i> Banquetes</button><button type="button" data-action="tool" data-tool="handout"><i class="fa-solid fa-book-open"></i> Handout</button>{{/if}}
-    {{#unless is1}}{{#unless is4}}<button type="button" data-action="back"><i class="fa-solid fa-arrow-left"></i> Voltar</button>{{/unless}}{{/unless}}
-    {{#if is3}}<button type="button" class="ah-primary" data-action="roll"><i class="fa-solid fa-sack-dollar"></i> Gerar loot</button>{{/if}}
-    {{#if is4}}<button type="button" data-action="restart"><i class="fa-solid fa-rotate"></i> Nova colheita</button>{{#unless s.result.empty}}<button type="button" class="ah-primary" data-action="deliver" {{#if s.delivered}}disabled{{/if}}><i class="fa-solid fa-gift"></i> {{#if s.delivered}}Entregue{{else}}Entregar{{#if actorName}} para {{actorName}}{{else}} partes{{/if}}{{/if}}</button>{{/unless}}{{/if}}
+    {{#if is1}}<button type="button" data-action="tool" data-tool="painel"><i class="fa-solid fa-dragon"></i> {{ahT "Painel do mestre"}}</button><button type="button" data-action="tool" data-tool="oficina"><i class="fa-solid fa-hammer"></i> {{ahT "Oficina"}}</button><button type="button" data-action="tool" data-tool="banquete"><i class="fa-solid fa-champagne-glasses"></i> {{ahT "Banquetes"}}</button>{{/if}}
+    {{#unless is1}}{{#unless is4}}<button type="button" data-action="back"><i class="fa-solid fa-arrow-left"></i> {{ahT "Voltar"}}</button>{{/unless}}{{/unless}}
+    {{#if is3}}<button type="button" class="ah-primary" data-action="roll"><i class="fa-solid fa-sack-dollar"></i> {{go}}</button>{{/if}}
+    {{#if is4}}<button type="button" data-action="restart"><i class="fa-solid fa-rotate"></i> {{ahT "Nova colheita"}}</button>{{#unless s.result.empty}}<button type="button" class="ah-primary" data-action="deliver" {{#if s.delivered}}disabled{{/if}}><i class="fa-solid fa-gift"></i> {{#if s.delivered}}{{ahT "Entregue"}}{{else}}{{ahT "Entregar"}}{{#if actorName}}: {{actorName}}{{/if}}{{/if}}</button>{{/unless}}{{/if}}
   </footer>
 </div>

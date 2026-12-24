@@ -1,39 +1,49 @@
 import {artPath,namedIcon,partIcon} from "./art.mjs";
-import {lootSource} from "./items.mjs";
+import {lootSource,harvestTable} from "./items.mjs";
+import {rules,get,registerSettings,reseed} from "./settings.mjs";
+import {tr,registerHelpers} from "./i18n.mjs";
+import {ErvasApp,openErvas} from "./herbs.mjs";
+import {addTool,watchMenu} from "./menu.mjs";
+import {freshDraw,keepDraw,drawContext,characters,togglePick,decide,livePreview} from "./draws.mjs";
+import {MasterApp,openMaster,MasterMenu} from "./master.mjs";
 import {run} from "./macros.mjs";
 import {openOficina,openBanquet} from "./apps.mjs";
-import {organize} from "./folders.mjs";
-import {SKILLS,SKILL_NAMES,STATES,STATE_INFO,TYPE_ICONS,SOURCES,effectiveDC,obtained,finalQty,po,itemPrice,fold} from "./logic.mjs";
+import {organize,redirects} from "./folders.mjs";
+import {SKILLS,SKILL_NAMES,STATES,stateInfo,TYPE_ICONS,SOURCES,partDC,effectiveDC,finalQty,po,pct,fold} from "./logic.mjs";
 const ID="arkhron-harvest";
 const {ApplicationV2,HandlebarsApplicationMixin}=foundry.applications.api;
 let data,app;
 const load=async()=>data??=await foundry.utils.fetchJsonWithTimeout(`modules/${ID}/data/creatures.json`);
-const actors=()=>game.actors.filter(a=>a.type==="character").sort((a,b)=>a.name.localeCompare(b.name));
-const fresh=()=>({step:1,group:null,creature:null,search:"",source:"todas",state:"boa",actorId:"",minus5:false,total:"",result:null,delivered:false,mended:false});
+const fresh=()=>({...freshDraw(),step:1,group:null,creature:null,search:"",source:"todas",state:"boa",minus5:false,mended:false});
+const book=c=>c.source==="base"?"":SOURCES.find(y=>y[0]===c.source)?.[1]??"";
 
 class HarvestApp extends HandlebarsApplicationMixin(ApplicationV2){
   s=fresh();
-  static DEFAULT_OPTIONS={id:"arkhron-harvest",classes:["arkhron-harvest"],window:{title:"Harvesting & Herbs — Colheita",resizable:true},position:{width:620,height:680},
-    actions:{group:HarvestApp.#group,creature:HarvestApp.#creature,back:HarvestApp.#back,goto:HarvestApp.#goto,state:HarvestApp.#state,actor:HarvestApp.#actor,restart:HarvestApp.#restart,roll:HarvestApp.#roll,deliver:HarvestApp.#deliver,tool:HarvestApp.#tool}};
+  static DEFAULT_OPTIONS={id:"arkhron-harvest",classes:["arkhron-harvest"],window:{title:"Harvesting & Herbs — Colheita",resizable:true},position:{width:640,height:720},
+    actions:{group:HarvestApp.#group,creature:HarvestApp.#creature,back:HarvestApp.#back,goto:HarvestApp.#goto,state:HarvestApp.#state,actor:HarvestApp.#actor,restart:HarvestApp.#restart,roll:HarvestApp.#roll,deliver:HarvestApp.#deliver,tool:HarvestApp.#tool,master:HarvestApp.#master,mode:HarvestApp.#mode,pick:HarvestApp.#pick,reseed:HarvestApp.#reseed,table:HarvestApp.#table}};
   static PARTS={main:{template:`modules/${ID}/templates/harvest.hbs`,scrollable:[".ah-body"]}};
 
+  get title(){return `Harvesting & Herbs — ${tr("Colheita")}`;}
   get current(){return data.find(c=>c.id===this.s.creature);}
+  /** CD final de uma parte: regra da mesa, estado da carcaça e cutelo. */
+  dcOf(p){const r=rules();return effectiveDC(partDC(this.current,p,r),this.s.state,this.s.minus5,r.destroyed);}
   async _prepareContext(){
     await load();
-    const s=this.s,c=this.current;
-    const groups=Object.keys(SKILLS).map(name=>({name,icon:TYPE_ICONS[name],count:data.filter(x=>x.group===name).length}));
+    const s=this.s,c=this.current,R=rules();
+    s.formula||=get("drawFormula");
+    const groups=Object.keys(SKILLS).map(name=>({name,label:tr(name),icon:TYPE_ICONS[name],count:data.filter(x=>x.group===name).length}));
     const list=s.step===2?data.filter(x=>x.group===s.group).sort((a,b)=>a.name.localeCompare(b.name)):[];
-    return {s,c,groups,list:list.map(x=>({...x,key:fold(x.name),book:SOURCES.find(y=>y[0]===x.source)?.[1]??""})),
-      steps:["Tipo","Criatura","Colheita","Resultado"].map((label,i)=>({n:i+1,label,on:s.step===i+1,done:i+1<s.step&&s.step<4})),
+    return {s,c,...drawContext(s),groups,groupLabel:tr(c?.group??s.group??""),list:list.map(x=>({...x,size:tr(x.size??""),key:fold(x.name),book:book(x)})),
+      steps:["Tipo","Criatura","Colheita","Resultado"].map((label,i)=>({n:i+1,label:tr(label),on:s.step===i+1,done:i+1<s.step&&s.step<4})),
       heroImg:artPath("colheita"),
       is1:s.step===1,is2:s.step===2,is3:s.step===3,is4:s.step===4,
-      skill:c?SKILL_NAMES[SKILLS[c.group]]:"",
-      states:Object.entries(STATES).map(([id,label])=>({id,label,img:artPath("carcaca-"+id),sel:s.state===id})),
-      sources:[["todas","Todas as fontes"],["base","Criaturas base"],...SOURCES].map(([id,label])=>({id,label,sel:s.source===id})),
-      actors:actors().map(a=>({id:a.id,name:a.name,img:a.img,sel:s.actorId===a.id})),
+      skill:c?tr(SKILL_NAMES[SKILLS[c.group]]):"",
+      states:Object.entries(STATES).map(([id,label])=>({id,label:tr(label),img:artPath("carcaca-"+id),sel:s.state===id})),
+      sources:[["todas","Todas as fontes"],["base","Manual dos Monstros"],...SOURCES].map(([id,label])=>({id,label:tr(label),sel:s.source===id})),
+      actors:characters(s.actorId),
       actorName:game.actors.get(s.actorId)?.name,
-      info:STATE_INFO[s.state],half:s.state!=="boa",
-      parts:c?c.parts.map(p=>({...p,price:po(p.price),img:partIcon(p.tags),dcNow:effectiveDC(p.dc,s.state,s.minus5)})):[]};
+      info:stateInfo(s.state,R,tr),half:s.state!=="boa"&&R.badQty!==1?tr("{pct} de",{pct:pct(R.badQty)})+" ":"",random:R.mode==="sorteada",
+      parts:c?c.parts.map((p,i)=>({...p,i,price:po(p.price),img:partIcon(p.tags),dcNow:this.dcOf(p),picked:s.mode==="mao"&&s.picked.includes(i)})):[]};
   }
 
   _onRender(context,options){
@@ -42,23 +52,22 @@ class HarvestApp extends HandlebarsApplicationMixin(ApplicationV2){
     const filter=()=>{const q=fold(s.search);for(const b of el.querySelectorAll("[data-key]"))b.hidden=!b.dataset.key.includes(q)||(s.source!=="todas"&&b.dataset.source!==s.source);};
     el.querySelector("[name=search]")?.addEventListener("input",e=>{s.search=e.target.value;filter();});
     if(s.step===2)filter();
-    el.querySelector("[name=total]")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();s.total=e.target.value;el.querySelector("[data-action=roll]").click();}});
-    const field=el.querySelector("[name=total]");
-    if(field){
-      const preview=()=>{
-        s.total=field.value;
-        const typed=field.value.trim()!=="",total=Number(field.value),cards=[...el.querySelectorAll("[data-dc]")];
-        let count=0;
-        for(const card of cards){const hit=typed&&total>=Number(card.dataset.dc);card.classList.toggle("hit",hit);card.classList.toggle("miss",typed&&!hit);if(hit)count++;}
-        el.querySelector("[data-count]").textContent=typed?`${count} de ${cards.length} partes obtidas`:`${cards.length} partes possíveis`;
+    const any=el.querySelector("[name=any]");
+    if(any){
+      const box=el.querySelector("[data-any]"),grid=el.querySelector(".ah-grid"),esc=foundry.utils.escapeHTML??(x=>x);
+      const find=()=>{
+        const q=fold(any.value.trim());s.any=any.value;grid.hidden=q.length>1;box.hidden=q.length<2;if(q.length<2)return;
+        const hits=data.filter(x=>fold(x.name).includes(q)).sort((a,b)=>fold(a.name).indexOf(q)-fold(b.name).indexOf(q)||a.name.localeCompare(b.name));
+        box.innerHTML=hits.slice(0,40).map(x=>`<button type="button" class="ah-card" data-action="creature" data-id="${x.id}"><strong>${esc(x.name)}</strong><small>${tr("ND")} ${x.cr} · ${tr(x.group)}${book(x)?" · "+book(x):""}</small></button>`).join("")||`<p class="ah-empty">${tr("Nenhuma criatura com esse nome.")}</p>`;
       };
-      field.addEventListener("input",preview);preview();field.focus();
+      any.addEventListener("input",find);find();
     }
-    for(const input of el.querySelectorAll("select[name],input[name]:not([name=search])"))input.addEventListener("change",e=>{
+    livePreview(el,s);
+    for(const input of el.querySelectorAll("select[name],input[name]:not([name=search]):not([name=any])"))input.addEventListener("change",e=>{
       const {name,type,value,checked}=e.target;
       s[name]=type==="checkbox"?checked:value;
       if(name==="source")return filter();
-      if(name==="total"||name==="actorId")return;
+      if(["total","actorId","formula","count"].includes(name))return;
       this.render();
     });
   }
@@ -66,42 +75,51 @@ class HarvestApp extends HandlebarsApplicationMixin(ApplicationV2){
   static #tool(_e,t){run(t.dataset.tool);}
   static #group(_e,t){Object.assign(this.s,{group:t.dataset.group,step:2,search:""});this.render();}
   static #creature(_e,t){
-    Object.assign(this.s,{creature:t.dataset.id,step:3,result:null,delivered:false,mended:false,total:""});
-    this.render();
+    this.choose(t.dataset.id);
   }
+  choose(id){
+    const c=data.find(x=>x.id===id);if(!c)return;
+    Object.assign(this.s,{creature:id,group:c.group,step:3,result:null,delivered:false,mended:false,total:"",picked:[]});
+    this.render({force:true});
+  }
+  static #master(){openMaster("dificuldade");}
+  static #mode(_e,t){this.s.mode=t.dataset.mode;this.render();}
+  static #pick(_e,t){if(this.s.mode!=="mao")return;togglePick(this.s,Number(t.dataset.i));this.render();}
+  static #reseed(){return reseed();}
+  static #table(){return createTable(this.current.id);}
   static #goto(_e,t){const n=Number(t.dataset.step);if(this.s.step<4&&n<this.s.step){this.s.step=n;this.render();}}
   static #state(_e,t){this.s.state=t.dataset.state;this.render();}
   static #actor(_e,t){if(this.s.delivered)return;this.s.actorId=t.dataset.id;this.render();}
   static #back(){this.s.step=Math.max(1,this.s.step-1);this.render();}
-  static #restart(){const {actorId,source}=this.s;this.s={...fresh(),actorId,source};this.render();}
+  static #restart(){this.s={...fresh(),...keepDraw(this.s),source:this.s.source};this.render();}
 
   static async #roll(){
     if(this.busy)return;this.busy=true;
     try{
-      const s=this.s,c=this.current;
-      const total=Number(s.total);
-      if(String(s.total).trim()===""||!Number.isFinite(total))return ui.notifications.warn("Digite o resultado do teste do jogador.");
+      const s=this.s,c=this.current,R=rules();
+      const d=await decide(s,c.parts,p=>this.dcOf(p),tr(SKILL_NAMES[SKILLS[c.group]]));if(!d)return;
+      const {won,how,total}=d;
       const rows=[];
-      for(const p of obtained(c.parts,total,s.state,s.minus5)){
+      for(const p of won){
         const r=await new Roll(p.qty).evaluate();
-        const quantity=finalQty(r.total,s.state);
+        const quantity=finalQty(r.total,s.state,R);
         rows.push({...p,quantity,value:p.price*quantity,img:partIcon(p.tags)});
       }
       const value=rows.reduce((n,r)=>n+r.value,0);
-      s.result={total,rows:rows.map(r=>({...r,unit:po(r.price),sum:po(r.value)})),value:po(value),empty:!rows.length};
+      s.result={total,how,rows:rows.map(r=>({...r,unit:po(r.price),sum:po(r.value)})),value:po(value),empty:!rows.length};
       s.delivered=false;s.step=4;
       const esc=foundry.utils.escapeHTML??(x=>x);
-      const html=`<h3>Colheita: ${esc(c.name)}</h3><p>${SKILL_NAMES[SKILLS[c.group]]}: <strong>${total}</strong> · Carcaça ${STATES[s.state]}</p>`+(rows.length?`<ul>${rows.map(r=>`<li>${r.quantity} × ${esc(r.name)}</li>`).join("")}</ul><p>Valor total: ${po(value)}</p>`:"<p>Nenhuma parte obtida.</p>");
-      const message={content:html,speaker:{alias:"Colheita"},whisper:ChatMessage.getWhisperRecipients("GM").map(u=>u.id)};
+      const html=`<h3>${tr("Colheita")}: ${esc(c.name)}</h3><p><strong>${esc(how)}</strong> · ${tr("Carcaça")}: ${tr(STATES[s.state])}</p>`+(rows.length?`<ul>${rows.map(r=>`<li>${r.quantity} × ${esc(r.name)}</li>`).join("")}</ul><p>${tr("Valor total")}: ${po(value)}</p>`:`<p>${tr("Nenhuma parte obtida.")}</p>`);
+      const message={content:html,speaker:{alias:tr("Colheita")},whisper:get("publicResult")?[]:ChatMessage.getWhisperRecipients("GM").map(u=>u.id)};
       await ChatMessage.create(message);
       this.render();
-    }catch(error){console.error(ID,error);ui.notifications.error("Não foi possível concluir a colheita.");}
+    }catch(error){console.error(ID,error);ui.notifications.error(tr("Não foi possível concluir."));}
     finally{this.busy=false;}
   }
 
   static async #deliver(){
     const s=this.s,c=this.current,actor=game.actors.get(s.actorId);
-    if(!actor)return ui.notifications.warn("Escolha o personagem que vai receber as partes.");
+    if(!actor)return ui.notifications.warn(tr("Escolha a ficha que vai receber."));
     if(this.busy||s.delivered)return;this.busy=true;
     try{
       const create=[],update=[];
@@ -118,20 +136,40 @@ class HarvestApp extends HandlebarsApplicationMixin(ApplicationV2){
       if(update.length)await actor.updateEmbeddedDocuments("Item",update);
       if(create.length)await actor.createEmbeddedDocuments("Item",create);
       s.delivered=true;
-      ui.notifications.info(`Partes entregues a ${actor.name}.`);
+      ui.notifications.info(tr("Entregue a {name}.",{name:actor.name}));
       this.render();
-    }catch(error){console.error(ID,error);ui.notifications.error("Não foi possível entregar as partes.");}
+    }catch(error){console.error(ID,error);ui.notifications.error(tr("Não foi possível entregar."));}
     finally{this.busy=false;}
   }
 }
 
-function open(){
-  if(!game.user.isGM)return ui.notifications.warn("Apenas o mestre pode abrir a colheita.");
-  app??=new HarvestApp();app.render({force:true});return app;
+function open(creatureId){
+  if(!game.user.isGM)return ui.notifications.warn(tr("Apenas o mestre pode abrir esta tela."));
+  app??=new HarvestApp();
+  if(typeof creatureId==="string")load().then(()=>app.choose(creatureId));else app.render({force:true});
+  return app;
 }
+/** Cria no mundo uma tabela rolável da criatura com as CDs em uso agora. */
+async function createTable(creatureId){
+  if(!game.user.isGM)return;
+  const c=(await load()).find(x=>x.id===creatureId);if(!c)return;
+  const index=await game.packs.get(`${ID}.partes`).getIndex({fields:[`flags.${ID}.key`]}),links={};
+  for(const e of index){const key=e.flags?.[ID]?.key;if(key?.startsWith(c.id+"|"))links[key]=e.uuid;}
+  const table=await RollTable.create(harvestTable(c,{rules:rules(),formula:get("drawFormula"),links,name:`${tr("Colheita")}: ${c.name}`}));
+  table?.sheet.render(true);
+  return table;
+}
+const refresh=()=>{for(const a of [app,MasterApp.current,ErvasApp.current])if(a?.rendered)a.render();};
 Hooks.once("init",()=>{
+  redirects();
+  registerSettings({onChange:refresh,menu:MasterMenu});
+  registerHelpers();
+  // registrado aqui para rodar depois do Hub, que monta o próprio grupo
+  Hooks.on("getSceneControlButtons",addTool);
+  game.keybindings.register(ID,"master",{name:tr("Abrir painel do mestre"),editable:[],restricted:true,onDown:()=>{openMaster();return true;}});
   game.settings.register(ID,"folders",{scope:"world",config:false,type:String,default:""});
-  game.keybindings.register(ID,"open",{name:"Abrir colheita",editable:[{key:"KeyH",modifiers:["Shift"]}],restricted:true,onDown:()=>{open();return true;}});
+  game.keybindings.register(ID,"open",{name:tr("Colheita"),editable:[{key:"KeyH",modifiers:["Shift"]}],restricted:true,onDown:()=>{open();return true;}});
+  game.keybindings.register(ID,"herbs",{name:tr("Coletar ervas"),editable:[],restricted:true,onDown:()=>{openErvas();return true;}});
 });
 Hooks.on("preCreateItem",(item,source)=>{
   const icon=namedIcon(item.name);
@@ -149,12 +187,6 @@ Hooks.on("dnd5e.postUseActivity",activity=>{
   const item=activity?.item,id=item?.getFlag(ID,"macro");
   if(id)run(id,{item,actor:item.actor,activity});
 });
-Hooks.on("getSceneControlButtons",controls=>{
-  if(!game.user.isGM||!controls.tokens)return;
-  const hub=game.modules.get("arkhron-hub");
-  // com o Hub (0.8.6+) o botão fica na aba do Arkhron; sem ele, nas ferramentas de token
-  if(hub?.active&&foundry.utils.isNewerVersion(hub.version,"0.8.5"))return;
-  controls.tokens.tools.arkhronHarvest={name:"arkhronHarvest",title:"Colheita (Harvesting & Herbs)",icon:"fa-solid fa-drumstick-bite",button:true,visible:true,order:Object.keys(controls.tokens.tools).length,onChange:()=>open()};
-});
-Hooks.once("ready",()=>{game.modules.get(ID).api={open,run,panel:()=>app,oficina:openOficina,banquet:openBanquet,organize,namedIcon,partIcon};
+Hooks.once("ready",()=>{game.modules.get(ID).api={open,run,ervas:openErvas,master:openMaster,createTable,panel:()=>app,oficina:openOficina,banquet:openBanquet,organize,namedIcon,partIcon};
+  watchMenu();
   organize({auto:true}).catch(e=>console.error(ID,e));});

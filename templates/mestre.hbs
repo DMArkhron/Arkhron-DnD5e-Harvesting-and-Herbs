@@ -1,0 +1,89 @@
+<div class="ah-root">
+  <header class="ah-hero"><img class="ah-art" src="{{head}}" alt=""><div><h2>{{ahT "Painel do mestre"}}</h2><small>Arkhron [D&amp;D5e] — Harvesting &amp; Herbs</small></div></header>
+  <nav class="ah-tabs">{{#each tabs}}<button type="button" data-action="aba" data-aba="{{id}}" class="{{#if sel}}on{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}</nav>
+
+  {{#if inicio}}<div class="ah-body">
+    <section class="ah-how">
+      <div><b>1</b><strong>{{ahT "Escolha a criatura"}}</strong><small>{{ahT "Pelo nome ou pelo tipo."}}</small></div><i class="fa-solid fa-chevron-right"></i>
+      <div><b>2</b><strong>{{ahT "Decida como sai o loot"}}</strong><small>{{ahT "Teste do jogador, sorteio ou à mão."}}</small></div><i class="fa-solid fa-chevron-right"></i>
+      <div><b>3</b><strong>{{ahT "Entregue"}}</strong><small>{{ahT "As partes vão direto para a ficha."}}</small></div>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-play"></i> {{ahT "O que o grupo vai fazer?"}}</h3>
+      <div class="ah-shortcuts">{{#each shortcuts}}<button type="button" data-action="tool" data-tool="{{id}}"><img class="ah-art" src="{{img}}" alt=""><span><strong>{{name}}</strong><small>{{text}}</small></span></button>{{/each}}</div>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-book"></i> {{ahT "Abrir compêndio"}}</h3>
+      <div class="ah-pills">{{#each packs}}<button type="button" data-action="pack" data-pack="{{id}}">{{label}}</button>{{/each}}</div>
+    </section>
+  </div>{{/if}}
+
+  {{#if dificuldade}}<div class="ah-body">
+    <section class="ah-box"><h3><i class="fa-solid fa-dice-d20"></i> {{ahT "Como definir as CDs"}}</h3>
+      <div class="ah-modes">{{#each modes}}<button type="button" data-action="mode" data-mode="{{id}}" class="{{#if sel}}on{{/if}}" aria-pressed="{{sel}}"><i class="fa-solid {{icon}}"></i><strong>{{name}}</strong><b>{{sample}}</b><small>{{text}}</small></button>{{/each}}</div>
+      {{#if random}}<button type="button" class="ah-inline" data-action="reseed"><i class="fa-solid fa-shuffle"></i> {{ahT "Sortear outros números"}}</button>{{/if}}
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-arrow-up-right-dots"></i> {{ahT "Somar em todas as CDs"}}: <span data-mod>{{modText}}</span></h3>
+      <input type="range" name="dcMod" data-setting min="-10" max="10" step="1" value="{{mod}}" aria-label="{{ahT "Somar em todas as CDs"}}">
+      <div class="ah-pills">{{#each presets}}<button type="button" data-action="preset" data-value="{{value}}" class="{{#if sel}}on{{/if}}">{{label}}</button>{{/each}}</div>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-chart-simple"></i> {{ahT "Chance de conseguir cada parte"}}</h3>
+      <label class="ah-field">{{ahT "Personagem com bônus de"}}<select name="bonus">{{#each bonuses}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <div class="ah-tiers">{{#each tiers}}<div class="ah-tier"><img class="ah-art" src="{{img}}" alt=""><span><strong>{{name}}</strong><small>{{text}}</small></span>
+        {{#if ../custom}}<label class="ah-dc">{{ahT "CD"}} <input type="number" name="{{key}}" data-setting min="1" max="40" value="{{custom}}" aria-label="{{name}}"></label>{{else}}<span class="ah-dc">{{ahT "CD"}} {{dc}}</span>{{/if}}
+        <span class="ah-bar {{level}}"><i style="width:{{width}}%"></i></span><b>{{pct}}</b></div>{{/each}}</div>
+      {{#if random}}<p class="ah-hint">{{ahT "Exemplo de um sorteio. Na mesa, cada parte de cada criatura tem o próprio número."}}</p>{{/if}}
+      {{#if custom}}<p class="ah-hint">{{ahT "A barra já inclui a soma nas CDs:"}} {{modText}}</p>{{/if}}
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-leaf"></i> {{ahT "Chance nas ervas"}}</h3>
+      <div class="ah-tiers">{{#each herbTiers}}<div class="ah-tier"><img class="ah-art" src="{{img}}" alt=""><span><strong>{{name}}</strong></span><span class="ah-dc">{{ahT "CD"}} {{dc}}</span><span class="ah-bar {{level}}"><i style="width:{{width}}%"></i></span><b>{{pct}}</b></div>{{/each}}</div>
+      {{#each herbRanges}}<label class="ah-field"><span>{{label}}<small>{{hint}}</small></span><input type="number" name="{{key}}" data-setting min="{{range.min}}" max="{{range.max}}" value="{{value}}"></label>{{/each}}
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-list-check"></i> {{ahT "Onde vale"}}</h3>
+      {{#each toggles}}<label class="ah-switch"><span>{{label}}</span><input type="checkbox" name="{{key}}" data-setting {{#if value}}checked{{/if}}></label>{{/each}}
+      {{#each ranges}}<label class="ah-field">{{label}}<input type="number" name="{{key}}" data-setting min="{{range.min}}" max="{{range.max}}" value="{{value}}"></label>{{/each}}
+    </section>
+  </div>{{/if}}
+
+  {{#if loot}}<div class="ah-body">
+    <section class="ah-box"><h3><i class="fa-solid fa-sack-dollar"></i> {{ahT "Quantidade"}}</h3>
+      {{#each selects}}<label class="ah-field"><span>{{label}}{{#if hint}}<small>{{hint}}</small>{{/if}}</span><select name="{{key}}" data-setting>{{#each choices}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/each}}
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-shuffle"></i> {{ahT "Sorteio sem teste"}}</h3>
+      {{#each texts}}<label class="ah-field"><span>{{label}}<small>{{hint}}</small></span><input type="text" name="{{key}}" data-setting value="{{value}}"></label>{{/each}}
+      <p class="ah-hint">{{ahT "Na colheita ou nas ervas, escolha Sortear. As tabelas roláveis ficam em Tabelas rápidas e Colheita por criatura."}}</p>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-users"></i> {{ahT "Jogadores"}}</h3>
+      {{#each toggles}}<label class="ah-switch"><span>{{label}}<small>{{hint}}</small></span><input type="checkbox" name="{{key}}" data-setting {{#if value}}checked{{/if}}></label>{{/each}}
+      <button type="button" class="ah-inline" data-action="tool" data-tool="handout"><i class="fa-solid fa-book-open"></i> {{ahT "Entregar o guia aos jogadores"}}</button>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-language"></i> {{ahT "Idioma"}}</h3>
+      <div class="ah-pills">{{#each languages}}<button type="button" data-action="language" data-id="{{id}}" class="{{#if sel}}on{{/if}}" lang="{{id}}">{{label}}</button>{{/each}}</div>
+      <p class="ah-hint">{{ahT "Vale só para você. Nomes e textos de criaturas, itens e receitas continuam em português."}}</p>
+    </section>
+    <section class="ah-box"><h3><i class="fa-solid fa-screwdriver-wrench"></i> {{ahT "Manutenção"}}</h3>
+      <div class="ah-pills"><button type="button" data-action="organize"><i class="fa-solid fa-folder-tree"></i> {{ahT "Organizar compêndios"}}</button><button type="button" data-action="reset"><i class="fa-solid fa-rotate-left"></i> {{ahT "Restaurar padrão"}}</button></div>
+    </section>
+  </div>{{/if}}
+
+  {{#if consulta}}
+    <div class="ah-pills ah-kinds">{{#each kinds}}<button type="button" data-action="kind" data-kind="{{id}}" class="{{#if sel}}on{{/if}}"><i class="fa-solid {{icon}}"></i> {{label}}</button>{{/each}}</div>
+    <div class="ah-split wide"><aside>
+      <input type="search" name="q" value="{{s.q}}" placeholder="{{ahT "Nome, parte, efeito, terreno…"}}">
+      <select name="source" aria-label="{{ahT "Livro"}}">{{#each sources}}<option value="{{id}}" {{#if sel}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      <div class="ah-recipes">{{#each rows}}<button type="button" class="ah-card {{#if sel}}on{{/if}}" data-action="pick" data-id="{{id}}">{{#if img}}<img class="ah-art" src="{{img}}" alt="" loading="lazy">{{else}}<i class="fa-solid {{icon}} ah-glyph"></i>{{/if}}<span><strong>{{name}}</strong><small>{{text}}</small>{{#if book}}<small>{{book}}</small>{{/if}}</span></button>{{/each}}
+        {{#if more}}<p class="ah-hint">{{ahT "Digite para filtrar. Itens fora da lista:"}} {{more}}</p>{{/if}}{{#if none}}<p class="ah-empty">{{ahT "Nada encontrado."}}</p>{{/if}}</div>
+    </aside><div class="ah-body">
+      {{#with detail}}
+      <section class="ah-box">
+        <div class="ah-item">{{#if img}}<img src="{{img}}" alt="">{{/if}}<div><h3>{{name}}</h3><div class="ah-chips">{{#each chips}}<span>{{this}}</span>{{/each}}</div>{{#if html}}<div class="ah-desc">{{{html}}}</div>{{/if}}</div></div>
+        {{#if need}}<h4>{{ahT "Precisa de"}}</h4><ul class="ah-needs">{{#each need}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+      </section>
+      {{#if parts}}<div class="ah-parts">{{#each parts}}<article class="ah-part"><img class="ah-art" src="{{img}}" alt=""><div><strong>{{name}}</strong><small>{{qty}} · {{price}} {{ahT "cada"}}</small>{{#if used}}<small class="ah-used"><i class="fa-solid fa-hammer"></i> {{used}}</small>{{/if}}</div><span class="ah-dc">{{ahT "CD"}} {{dc}}</span></article>{{/each}}</div>{{/if}}
+      <div class="ah-pills">
+        {{#if creature}}<button type="button" data-action="harvest" class="gold"><i class="fa-solid fa-sack-dollar"></i> {{ahT "Colher agora"}}</button><button type="button" data-action="draw"><i class="fa-solid fa-table-list"></i> {{ahT "Abrir tabela"}}</button><button type="button" data-action="table"><i class="fa-solid fa-plus"></i> {{ahT "Criar tabela com as CDs atuais"}}</button>
+        {{else}}<button type="button" data-action="show"><i class="fa-solid fa-comment"></i> {{ahT "Mostrar no chat"}}</button>{{/if}}
+        {{#if craft}}<button type="button" data-action="craft" class="gold"><i class="fa-solid fa-hammer"></i> {{ahT "Fabricar"}}</button><button type="button" data-action="sheet"><i class="fa-solid fa-scroll"></i> {{ahT "Ver ficha"}}</button>{{/if}}
+      </div>
+      {{else}}<p class="ah-empty">{{ahT "Escolha algo na lista para ver o resumo."}}</p>{{/with}}
+    </div></div>
+  {{/if}}
+</div>
